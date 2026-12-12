@@ -27,11 +27,13 @@ streamlit run app/Home.py             # web app
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # experiment dashboard
 ```
 
-## App pages
-* **EMI Prediction** — real-time eligibility and max-EMI check with a recommendation
-* **Data Explorer** — interactive, filterable charts
-* **Model Performance** — model comparison, champion justification, MLflow runs and registry
-* **Data Management** — CRUD on applicant records (SQLite) and batch CSV scoring
+## App pages (in order)
+1. **EMI Prediction** (main feature) — enter your details and get a live eligibility verdict, safe EMI and recommendation
+2. **Data Explorer** — interactive, filterable charts
+3. **Model Performance** — model comparison, champion justification, MLflow runs and registry
+4. **Data Management** — CRUD on applicant records (SQLite), batch CSV scoring, and a *How it works* guide
+
+The home page holds only navigation buttons; every page has Back / Next buttons.
 
 ## Deployment
 Streamlit Cloud → main file `app/Home.py`, Python 3.13, dependencies from `requirements.txt`.

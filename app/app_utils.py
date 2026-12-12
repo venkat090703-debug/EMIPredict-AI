@@ -165,3 +165,64 @@ def models_available() -> bool:
 
 def inr(x) -> str:
     return "-" if x is None or pd.isna(x) else f"₹{x:,.0f}"
+
+
+# ---- Navigation: one order for the whole app ------------------------------------------
+# (path relative to Home.py, label, icon) in the user's hierarchy
+FLOW = [
+    ("views/home.py", "Home", "🏠"),
+    ("views/prediction.py", "EMI Prediction", "🔮"),
+    ("views/explorer.py", "Data Explorer", "📊"),
+    ("views/performance.py", "Model Performance", "📈"),
+    ("views/data_management.py", "Data Management", "🗂️"),
+]
+
+NAV_CSS = f"""
+<style>
+.st-key-pagenav {{border-top: 1px solid {BORDER}; margin-top: 2.2rem; padding-top: 1.1rem;}}
+.st-key-pagenav .stButton > button {{height: 3.1rem;}}
+.st-key-pagenav .stButton > button p {{font-size: 1rem;}}
+.st-key-home_main .stButton > button p {{font-size: 2.1rem; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700;}}
+.st-key-home_more .stButton > button p {{font-size: 1.45rem; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600;}}
+.st-key-home_main .stButton > button {{box-shadow: 0 8px 30px rgba(212,175,55,.25);}}
+.st-key-home_main .stButton > button {{height: 7.5rem; font-size: 1.9rem; border-radius: 18px;
+    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: .02em;}}
+.st-key-home_more .stButton > button {{height: 5.2rem; font-size: 1.3rem; border-radius: 16px;
+    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600;}}
+</style>
+"""
+
+
+def page_nav(current: str):
+    """Back / Next buttons at the bottom of a page, following FLOW."""
+    st.markdown(NAV_CSS, unsafe_allow_html=True)
+    idx = [p for p, _, _ in FLOW].index(current)
+    prev_page = FLOW[idx - 1] if idx > 0 else None
+    next_page = FLOW[idx + 1] if idx + 1 < len(FLOW) else FLOW[0]
+    with st.container(key="pagenav"):
+        a, _, b = st.columns([1, 2, 1])
+        if prev_page and a.button(f"← {prev_page[2]} {prev_page[1]}", key="nav_prev", width="stretch"):
+            st.switch_page(prev_page[0])
+        label = f"Next: {next_page[2]} {next_page[1]} →" if next_page[0] != FLOW[0][0] else "🏠 Back to Home"
+        if b.button(label, key="nav_next", type="primary", width="stretch"):
+            st.switch_page(next_page[0])
+
+
+def how_it_works():
+    """The 'How it works' column shown on the Data Management page."""
+    steps = [
+        ("Clean", "404,800 raw records repaired: text-encoded numbers, 8 gender spellings, missing values and invalid credit scores."),
+        ("Explore", "Approval drivers analysed: affordability, existing loans, housing, credit and loan scenario."),
+        ("Engineer", "23 features built: debt-to-income, affordability ratio, disposable income, liquidity and a risk score."),
+        ("Train & track", "4 classifiers and 4 regressors trained and logged in MLflow; the best on validation data were registered as champion."),
+        ("Predict", "The champion XGBoost models score each applicant in about 0.14 s on the EMI Prediction page."),
+        ("Store", "Applications can be saved, edited and deleted here, or a whole CSV scored in one go."),
+    ]
+    html = [f'<div class="card" style="min-height:0"><div class="eyebrow">How it works</div>']
+    for i, (h, t) in enumerate(steps, 1):
+        html.append(f'<div style="display:flex;gap:.8rem;margin-top:1rem">'
+                    f'<div style="font-family:Cormorant Garamond,Georgia,serif;color:{GOLD};font-size:1.5rem;'
+                    f'line-height:1;min-width:1.4rem">{i}</div><div><b style="color:{TEXT}">{h}</b>'
+                    f'<div style="color:{TEXT_2};font-size:.88rem">{t}</div></div></div>')
+    html.append("</div>")
+    st.markdown("".join(html), unsafe_allow_html=True)

@@ -1,26 +1,23 @@
 """Administrative CRUD interface for applicant records + batch scoring."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, models_available, page_header, page_setup
+from app_utils import C, how_it_works, models_available, page_header, page_nav, page_setup
 
 import pandas as pd
 import streamlit as st
 
 from src import database as db
 
-page_setup("Data Management", "🗂️")
-page_header("Admin", "Data Management", "Create, read, update and delete applicant records · batch-score a CSV.")
-st.caption("Records are stored in a local SQLite database (`data/emi_records.db`), seeded with 5,000 "
-           "sample applications. On Streamlit Cloud the file resets when the app restarts.")
+page_setup()
+page_header("Step 4 · Admin", "Data Management",
+            "Manage saved loan applications: <b>read</b> them with filters, <b>create</b> new ones, "
+            "<b>update</b> or <b>delete</b> a record by its ID, or upload a CSV to <b>batch-predict</b> many applicants at once. "
+            "The column on the right explains how the whole platform works.")
 
 db.init_db()
 V = C.CATEGORY_VALUES
-c1, c2 = st.columns([1, 3])
-c1.metric("Records in database", f"{db.count():,}")
-c2.dataframe(db.stats(), hide_index=True, width="stretch")
-
-t_read, t_create, t_update, t_delete, t_batch = st.tabs(
-    ["📖 Read", "➕ Create", "✏️ Update", "🗑️ Delete", "📤 Batch predict"])
-
+main, side = st.columns([3, 1.05], gap="large")
+with side:
+    how_it_works()
 
 def record_form(prefix: str, defaults: dict | None = None) -> dict:
     d = defaults or {}
@@ -54,71 +51,82 @@ def record_form(prefix: str, defaults: dict | None = None) -> dict:
     return out
 
 
-with t_read:
-    f1, f2, f3, f4 = st.columns(4)
-    scen = f1.selectbox("Scenario", ["All"] + V["emi_scenario"])
-    elig = f2.selectbox("Eligibility", ["All"] + C.CLASS_ORDER)
-    limit = f3.number_input("Rows", 10, 5000, 100, step=10)
-    page = f4.number_input("Page", 1, 10_000, 1)
-    data = db.read(limit=int(limit), offset=int((page - 1) * limit),
-                   filters={"emi_scenario": scen, C.CLF_TARGET: elig})
-    st.dataframe(data, hide_index=True, width="stretch")
+with main:
+    st.caption("Stored in a local SQLite database (`data/emi_records.db`), seeded with 5,000 sample applications. "
+               "On Streamlit Cloud the file resets when the app restarts.")
+    c1, c2 = st.columns([1, 2.2])
+    c1.metric("Records in database", f"{db.count():,}")
+    c2.dataframe(db.stats(), hide_index=True, width="stretch")
+    t_read, t_create, t_update, t_delete, t_batch = st.tabs(
+        ["📖 Read", "➕ Create", "✏️ Update", "🗑️ Delete", "📤 Batch predict"])
 
-with t_create:
-    with st.form("create_form"):
-        rec = record_form("c")
-        if st.form_submit_button("Create record", type="primary"):
-            if rec["dependents"] >= rec["family_size"]:
-                st.error("Dependents must be fewer than family size.")
-            else:
-                new_id = db.create(rec, source="manual")
-                st.success(f"Created record #{new_id}")
+    with t_read:
+        f1, f2, f3, f4 = st.columns(4)
+        scen = f1.selectbox("Scenario", ["All"] + V["emi_scenario"])
+        elig = f2.selectbox("Eligibility", ["All"] + C.CLASS_ORDER)
+        limit = f3.number_input("Rows", 10, 5000, 100, step=10)
+        page = f4.number_input("Page", 1, 10_000, 1)
+        data = db.read(limit=int(limit), offset=int((page - 1) * limit),
+                       filters={"emi_scenario": scen, C.CLF_TARGET: elig})
+        st.dataframe(data, hide_index=True, width="stretch")
 
-with t_update:
-    rid = st.number_input("Record ID to edit", min_value=1, step=1, key="upd_id")
-    current = db.get(int(rid))
-    if current is None:
-        st.info("No record with that ID.")
-    else:
-        with st.form("update_form"):
-            changes = record_form("u", current)
-            if st.form_submit_button("Save changes", type="primary"):
-                st.success("Updated." if db.update(int(rid), changes) else "Nothing changed.")
+    with t_create:
+        with st.form("create_form"):
+            rec = record_form("c")
+            if st.form_submit_button("Create record", type="primary"):
+                if rec["dependents"] >= rec["family_size"]:
+                    st.error("Dependents must be fewer than family size.")
+                else:
+                    new_id = db.create(rec, source="manual")
+                    st.success(f"Created record #{new_id}")
 
-with t_delete:
-    rid = st.number_input("Record ID to delete", min_value=1, step=1, key="del_id")
-    rec = db.get(int(rid))
-    if rec is None:
-        st.info("No record with that ID.")
-    else:
-        st.json({k: rec[k] for k in ["id", "age", "monthly_salary", "emi_scenario", "requested_amount",
-                                     C.CLF_TARGET, "source", "created_at"]})
-        confirm = st.checkbox(f"I understand record #{int(rid)} will be permanently deleted")
-        if st.button("Delete", type="primary", disabled=not confirm):
-            db.delete(int(rid))
-            st.success(f"Deleted record #{int(rid)}")
-
-with t_batch:
-    st.write("Upload a CSV with the 22 input columns to score many applicants at once.")
-    st.download_button("Download a template (5 sample rows)",
-                       db.read(limit=5)[C.RAW_FEATURES].to_csv(index=False), "template.csv", "text/csv")
-    up = st.file_uploader("CSV file", type="csv")
-    if up is not None:
-        if not models_available():
-            st.error("Models are not available.")
+    with t_update:
+        rid = st.number_input("Record ID to edit", min_value=1, step=1, key="upd_id")
+        current = db.get(int(rid))
+        if current is None:
+            st.info("No record with that ID.")
         else:
-            from src.predict import predict
-            batch = pd.read_csv(up)
-            missing = [c for c in C.RAW_FEATURES if c not in batch.columns]
-            if missing:
-                st.error(f"Missing columns: {missing}")
+            with st.form("update_form"):
+                changes = record_form("u", current)
+                if st.form_submit_button("Save changes", type="primary"):
+                    st.success("Updated." if db.update(int(rid), changes) else "Nothing changed.")
+
+    with t_delete:
+        rid = st.number_input("Record ID to delete", min_value=1, step=1, key="del_id")
+        rec = db.get(int(rid))
+        if rec is None:
+            st.info("No record with that ID.")
+        else:
+            st.json({k: rec[k] for k in ["id", "age", "monthly_salary", "emi_scenario", "requested_amount",
+                                         C.CLF_TARGET, "source", "created_at"]})
+            confirm = st.checkbox(f"I understand record #{int(rid)} will be permanently deleted")
+            if st.button("Delete", type="primary", disabled=not confirm):
+                db.delete(int(rid))
+                st.success(f"Deleted record #{int(rid)}")
+
+    with t_batch:
+        st.write("Upload a CSV with the 25 input columns to score many applicants at once.")
+        st.download_button("Download a template (5 sample rows)",
+                           db.read(limit=5)[C.RAW_FEATURES].to_csv(index=False), "template.csv", "text/csv")
+        up = st.file_uploader("CSV file", type="csv")
+        if up is not None:
+            if not models_available():
+                st.error("Models are not available.")
             else:
-                out = pd.concat([batch, predict(batch)], axis=1)
-                st.dataframe(out, width="stretch")
-                st.download_button("Download predictions", out.to_csv(index=False),
-                                   "predictions.csv", "text/csv")
-                if st.button(f"Save {len(out)} scored rows to the database"):
-                    for _, r in out.iterrows():
-                        db.create({**r.to_dict(), C.CLF_TARGET: r["predicted_eligibility"],
-                                   C.REG_TARGET: r["predicted_max_emi"]}, source="batch")
-                    st.success("Saved.")
+                from src.predict import predict
+                batch = pd.read_csv(up)
+                missing = [c for c in C.RAW_FEATURES if c not in batch.columns]
+                if missing:
+                    st.error(f"Missing columns: {missing}")
+                else:
+                    out = pd.concat([batch, predict(batch)], axis=1)
+                    st.dataframe(out, width="stretch")
+                    st.download_button("Download predictions", out.to_csv(index=False),
+                                       "predictions.csv", "text/csv")
+                    if st.button(f"Save {len(out)} scored rows to the database"):
+                        for _, r in out.iterrows():
+                            db.create({**r.to_dict(), C.CLF_TARGET: r["predicted_eligibility"],
+                                       C.REG_TARGET: r["predicted_max_emi"]}, source="batch")
+                        st.success("Saved.")
+
+page_nav("views/data_management.py")

@@ -1,6 +1,6 @@
 """Interactive exploration of the (sampled) financial dataset."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, DIVERGING, PRIMARY, STATUS, load_sample, page_header, page_setup
+from app_utils import C, DIVERGING, PRIMARY, STATUS, load_sample, page_header, page_nav, page_setup
 
 import plotly.express as px
 import streamlit as st
@@ -8,8 +8,10 @@ import streamlit as st
 from src.feature_engineering import add_features
 
 page_setup("Data Explorer", "📊")
-page_header("Analyse", "Data Explorer", "A stratified 20,000-row sample of the cleaned 404,800-row dataset "
-            "(same class mix, keeps the cloud app fast). Every chart reacts to the filters.")
+page_header("Step 2 · Analyse", "Data Explorer",
+            "See what drives loan approval. Use the filters (loan type, employment, housing, salary) and every "
+            "number and chart updates: approval share by scenario, financial drivers, correlations and the raw rows. "
+            "Based on a 20,000-applicant sample with the same mix as the full 404,800-row dataset.")
 
 df = add_features(load_sample())
 
@@ -101,3 +103,5 @@ with tab4:
     st.download_button("Download filtered rows (CSV)",
                        d[C.RAW_FEATURES + [C.CLF_TARGET, C.REG_TARGET]].to_csv(index=False),
                        "emi_filtered.csv", "text/csv")
+
+page_nav("views/explorer.py")

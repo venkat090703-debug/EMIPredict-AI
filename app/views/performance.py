@@ -1,13 +1,16 @@
 """Model comparison, champion selection and MLflow experiment dashboard."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, CATEGORICAL, GOLD, ROOT, TEXT_2, load_metadata, page_header, page_setup
+from app_utils import C, CATEGORICAL, GOLD, ROOT, TEXT_2, load_metadata, page_header, page_nav, page_setup
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
 page_setup("Model Performance", "📈")
-page_header("Analyse", "Model Performance & MLflow Tracking", "Eight models compared on the same validation set; champions confirmed on an untouched test set.")
+page_header("Step 3 · Behind the predictions", "Model Performance",
+            "How good are the predictions? Eight machine-learning models were trained and compared on the same data. "
+            "This page shows their scores, why XGBoost was chosen for both the eligibility decision and the EMI amount, "
+            "the most important factors, and the MLflow experiment runs.")
 
 meta = load_metadata()
 if not meta:
@@ -119,3 +122,5 @@ with tab_m:
         st.dataframe(pd.DataFrame([{"version": v.version, "run_id": v.run_id, "status": v.status,
                                     "alias": "champion" if v.version == champ else ""} for v in versions]),
                      width="stretch")
+
+page_nav("views/performance.py")

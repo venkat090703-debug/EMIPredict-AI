@@ -1,7 +1,7 @@
 """Real-time EMI eligibility + max EMI prediction - updates live as inputs change."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
 from app_utils import (BG, C, GOLD, NEUTRAL, PRIMARY, STATUS, STATUS_LABEL, TEXT_2, inr, kpi, models_available,
-                       page_header, page_setup, verdict)
+                       page_header, page_nav, page_setup, verdict)
 
 import numpy as np
 import pandas as pd
@@ -9,8 +9,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 page_setup()
-page_header("Assess an applicant", "EMI Eligibility & Affordability",
-            "Results update instantly as you change any input. Start from a sample applicant or enter your own.")
+page_header("Step 1 · Main feature", "Predict your EMI",
+            "Fill in your details on the left: income, household, monthly expenses, credit and the loan you want. "
+            "Your eligibility, the maximum EMI you can safely afford and a recommendation appear on the right "
+            "<b>instantly</b>, with no submit button. Not sure where to start? Load a sample applicant.")
 
 if not models_available():
     st.error("Models not found. Run `python -m src.train_models` first.")
@@ -46,6 +48,7 @@ PRESETS = {
 for k, v in BASE.items():
     st.session_state.setdefault(k, v)
 
+st.markdown('<div class="section-label">Try a sample applicant</div>', unsafe_allow_html=True)
 pc = st.columns(len(PRESETS) + 1)
 def _apply(values: dict):
     st.session_state.update(values)
@@ -59,6 +62,7 @@ left, right = st.columns([1, 1.3], gap="large")
 
 # ---- inputs ----------------------------------------------------------------------
 with left:
+    st.markdown('<div class="section-label">① Your details</div>', unsafe_allow_html=True)
     t1, t2, t3, t4, t5 = st.tabs(["👤 Personal", "🏠 Household", "🧾 Expenses", "💳 Credit", "🎯 Loan"])
     with t1:
         a, b = st.columns(2)
@@ -66,9 +70,11 @@ with left:
         b.selectbox("Gender", V["gender"], key="gender")
         a.selectbox("Marital status", V["marital_status"], key="marital_status")
         b.selectbox("Education", V["education"], key="education")
-        a.number_input("Monthly salary (₹)", 1000, 1_000_000, step=1000, key="monthly_salary")
+        a.number_input("Monthly salary (₹)", 1000, 1_000_000, step=1000, key="monthly_salary",
+                       help="Gross monthly income before deductions.")
         b.selectbox("Employment type", V["employment_type"], key="employment_type")
-        a.number_input("Years of employment", 0.0, 45.0, step=0.5, key="years_of_employment")
+        a.number_input("Years of employment", 0.0, 45.0, step=0.5, key="years_of_employment",
+                       help="Years in your current job / business.")
         b.selectbox("Company type", V["company_type"], key="company_type")
     with t2:
         a, b = st.columns(2)
@@ -76,7 +82,7 @@ with left:
         b.number_input("Monthly rent (₹)", 0, 500_000, step=500, key="monthly_rent",
                        disabled=st.session_state["house_type"] != "Rented")
         a.number_input("Family size", 1, 15, key="family_size")
-        b.number_input("Dependents", 0, 14, key="dependents")
+        b.number_input("Dependents", 0, 14, key="dependents", help="People who rely on your income (must be fewer than family size).")
     with t3:
         a, b = st.columns(2)
         a.number_input("School fees (₹/month)", 0, 200_000, step=500, key="school_fees")
@@ -87,10 +93,13 @@ with left:
     with t4:
         a, b = st.columns(2)
         a.selectbox("Existing loans", V["existing_loans"], key="existing_loans")
-        b.number_input("Current EMI (₹/month)", 0, 500_000, step=500, key="current_emi_amount")
-        st.slider("Credit score", 300, 850, key="credit_score")
-        a.number_input("Bank balance (₹)", 0, 50_000_000, step=5000, key="bank_balance")
-        b.number_input("Emergency fund (₹)", 0, 50_000_000, step=5000, key="emergency_fund")
+        b.number_input("Current EMI (₹/month)", 0, 500_000, step=500, key="current_emi_amount",
+                       help="Total of all EMIs you already pay each month.")
+        st.slider("Credit score", 300, 850, key="credit_score", help="CIBIL-style score: 750+ is excellent, below 650 is weak.")
+        a.number_input("Bank balance (₹)", 0, 50_000_000, step=5000, key="bank_balance",
+                       help="Money currently in your savings / current accounts.")
+        b.number_input("Emergency fund (₹)", 0, 50_000_000, step=5000, key="emergency_fund",
+                       help="Savings kept aside for emergencies (FDs, liquid funds).")
     with t5:
         st.selectbox("EMI scenario", V["emi_scenario"], key="emi_scenario")
         lim = C.SCENARIO_LIMITS[st.session_state["emi_scenario"]]
@@ -98,7 +107,8 @@ with left:
                         1000, 5_000_000, step=5000, key="requested_amount")
         st.slider(f"Tenure (months) · typical {lim['tenure'][0]} – {lim['tenure'][1]}", 1, 120,
                   key="requested_tenure")
-        st.slider("Assumed interest rate (% p.a.) for EMI maths", 0.0, 30.0, step=0.5, key="rate")
+        st.slider("Assumed interest rate (% p.a.) for EMI maths", 0.0, 30.0, step=0.5, key="rate",
+                  help="Only used to convert the loan amount into a monthly EMI; it does not change the model.")
 
 s = st.session_state
 rent = s["monthly_rent"] if s["house_type"] == "Rented" else 0
@@ -130,6 +140,7 @@ req_emi = emi_for(s["requested_amount"], int(s["requested_tenure"]), rate)
 affordable = max_loan_for(max_emi, int(s["requested_tenure"]), rate)
 
 with right:
+    st.markdown('<div class="section-label">② Your result</div>', unsafe_allow_html=True)
     for msg in issues:
         st.warning(msg, icon="⚠️")
     top_l, top_r = st.columns([1.15, 1])
@@ -242,3 +253,5 @@ with right:
         new_id = db.create({**record.iloc[0].to_dict(), C.CLF_TARGET: label, C.REG_TARGET: round(max_emi, 2)},
                            source="prediction")
         st.toast(f"Saved as record #{new_id}", icon="✅")
+
+page_nav("views/prediction.py")
