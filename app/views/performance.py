@@ -2,7 +2,9 @@
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
 from app_utils import chart, C, CATEGORICAL, PRIMARY, ROOT, TEXT_2, kpi, load_metadata, page_header, page_nav, page_setup
 
+import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import plotly.express as px
 import streamlit as st
 
@@ -18,6 +20,8 @@ if not meta:
     st.stop()
 
 MODEL_COLORS = {}
+BEST = "background-color: #e8c58e; color: #17171b; font-weight: 700"   # best value in each column
+PAIR_H = 560
 
 
 def color_for(name):
@@ -55,23 +59,35 @@ with tab_c:
     show = ["model", "champion", "accuracy", "precision_macro", "recall_macro", "f1_macro",
             "f1_weighted", "roc_auc_ovr", "f1_High_Risk", "train_time_sec"]
     st.dataframe(t[show].style.format(precision=4).highlight_max(
-        subset=["accuracy", "f1_macro", "roc_auc_ovr"], color="#f6e7b4"), width="stretch")
+        subset=["accuracy", "f1_macro", "roc_auc_ovr"], props=BEST), width="stretch")
     long = t.melt(id_vars="model", value_vars=["accuracy", "f1_macro", "roc_auc_ovr"])
     for m in t["model"]:
         color_for(m)
     fig = px.bar(long, x="variable", y="value", color="model", barmode="group",
                  color_discrete_map=MODEL_COLORS, title="Validation metrics by model")
-    fig.update_layout(yaxis_range=[min(0.5, long.value.min() - 0.05), 1], bargap=0.3, legend_title_text="")
+    fig.update_layout(yaxis_range=[min(0.5, long.value.min() - 0.05), 1], bargap=0.3, legend_title_text="",
+                      height=420)
     chart(fig)
+    left, right = st.columns(2)
     if "feature_importance_top20" in clf:
         fi = pd.Series(clf["feature_importance_top20"]).sort_values()
         fig = px.bar(fi, orientation="h", title=f"Top 20 features - {clf['champion']}",
                      color_discrete_sequence=[PRIMARY])
-        fig.update_layout(showlegend=False, height=550, xaxis_title="importance", yaxis_title="")
-        chart(fig)
-    img = ROOT / "reports/figures/models/champion_classifier_confusion_test.png"
-    if img.exists():
-        st.image(str(img), caption="Champion confusion matrix on the TEST set", width=520)
+        fig.update_layout(showlegend=False, height=PAIR_H, xaxis_title="importance", yaxis_title="")
+        chart(fig, left)
+    if "test_confusion" in clf:
+        cm = np.array(clf["test_confusion"])
+        pct = cm / cm.sum(axis=1, keepdims=True)                      # colour = share of each true class
+        names = [c.replace("_", " ") for c in C.CLASS_ORDER]
+        fig = go.Figure(go.Heatmap(
+            z=pct, x=names, y=names, zmin=0, zmax=1, colorscale=[[0, "#fdf8ec"], [1, "#c9962f"]],
+            text=[[f"{n:,}<br>{p:.1%}" for n, p in zip(r_n, r_p)] for r_n, r_p in zip(cm, pct)],
+            texttemplate="%{text}", textfont=dict(size=14, color="#17171b"), xgap=3, ygap=3,
+            colorbar=dict(title="row %", tickformat=".0%"),
+            hovertemplate="true %{y} → predicted %{x}<br>%{text}<extra></extra>"))
+        fig.update_layout(title=f"Confusion matrix (test set) - {clf['champion']}", height=PAIR_H,
+                          xaxis_title="predicted", yaxis_title="actual", yaxis_autorange="reversed")
+        chart(fig, right)
 
 with tab_r:
     t = table("regression")
@@ -89,7 +105,7 @@ with tab_r:
             kpi(lab, val, sub, small=True, icon=ic)
     st.write("")
     show = ["model", "champion", "rmse", "mae", "r2", "mape", "train_time_sec"]
-    st.dataframe(t[show].style.format(precision=3).highlight_min(subset=["rmse", "mae", "mape"], color="#f6e7b4"),
+    st.dataframe(t[show].style.format(precision=3).highlight_min(subset=["rmse", "mae", "mape"], props=BEST),
                  width="stretch")
     MODEL_COLORS.clear()
     for m in t["model"]:

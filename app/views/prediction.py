@@ -146,7 +146,8 @@ with right:
     section("② Your result", "insights")
     for msg in issues:
         st.warning(msg, icon=":material/warning:")
-    top_l, top_r = st.columns([1.15, 1])
+    with st.container(key="eq_top"):     # verdict card stretches to the gauge's height
+        top_l, top_r = st.columns([1.15, 1])
     with top_l:
         verdict(label, res["confidence"])
     with top_r:
@@ -158,7 +159,7 @@ with right:
                        bgcolor="rgba(0,0,0,0)", borderwidth=0,
                        steps=[dict(range=[0, 35], color="rgba(10,172,35,.22)"), dict(range=[35, 55], color="rgba(241,138,89,.26)"),
                               dict(range=[55, 100], color="rgba(220,60,61,.22)")])))
-        g.update_layout(height=215, margin=dict(l=30, r=30, t=45, b=12))
+        g.update_layout(height=210, margin=dict(l=35, r=35, t=45, b=22))
         chart(g)
     diff = max_emi - req_emi
     k1, k2, k3 = st.columns(3)
@@ -199,9 +200,10 @@ with right:
                  ("Debt-to-income", f"{snap['debt_to_income']:.0%}", "existing EMI / salary", "balance"),
                  ("Expense ratio", f"{snap['expense_to_income']:.0%}", "expenses / salary", "pie_chart"),
                  ("Emergency cover", f"{ef:.1f} mo" if ef else "-", "months of obligations", "health_and_safety")]
-        for col, (lab, val, sub, ic) in zip(st.columns(4), tiles):
-            with col:
-                kpi(lab, val, sub, small=True, icon=ic)
+        for row in (tiles[:2], tiles[2:]):            # 2 x 2 grid: equal tiles, no squeezed labels
+            for col, (lab, val, sub, ic) in zip(st.columns(2), row):
+                with col:
+                    kpi(lab, val, sub, small=True, icon=ic)
 
     with tab_b:
         exp_total = snap["total_monthly_expenses"]

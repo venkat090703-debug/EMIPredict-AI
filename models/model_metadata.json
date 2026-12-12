@@ -91,7 +91,24 @@
       "obligation_to_income": 0.017810000106692314,
       "employment_type_Government": 0.01672999933362007,
       "expense_to_income": 0.01664000004529953
-    }
+    },
+    "test_confusion": [
+      [
+        10966,
+        140,
+        61
+      ],
+      [
+        184,
+        2199,
+        240
+      ],
+      [
+        38,
+        161,
+        46731
+      ]
+    ]
   },
   "regression": {
     "champion": "XGBRegressor",

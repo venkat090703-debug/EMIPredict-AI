@@ -55,7 +55,8 @@ def record_form(prefix: str, defaults: dict | None = None) -> dict:
 with main:
     st.caption("Stored in a local SQLite database (`data/emi_records.db`), seeded with 5,000 sample applications. "
                "On Streamlit Cloud the file resets when the app restarts.")
-    c1, c2 = st.columns([1, 2.2])
+    with st.container(key="eq_stats"):
+        c1, c2 = st.columns([1, 2.2])
     with c1:
         kpi("Records in database", f"{db.count():,}", "SQLite · data/emi_records.db", icon="database")
     c2.dataframe(db.stats(), hide_index=True, width="stretch")

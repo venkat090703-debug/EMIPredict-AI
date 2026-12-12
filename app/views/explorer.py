@@ -52,22 +52,24 @@ colors = STATUS
 tab1, tab2, tab3, tab4 = st.tabs([":material/donut_large: Eligibility", ":material/trending_up: Financial drivers",
                                   ":material/grid_on: Correlations", ":material/table_view: Raw data"])
 
+PAIR_H = 470   # both charts in a side-by-side pair share one height
+
 with tab1:
+    cat = st.pills("Break down the right-hand chart by", ["education", "employment_type", "company_type",
+                   "house_type", "marital_status", "existing_loans", "gender"], default="education") or "education"
     a, b = st.columns(2)
     share = (d.groupby("emi_scenario")[C.CLF_TARGET].value_counts(normalize=True)
              .rename("share").reset_index())
     fig = px.bar(share, x="share", y="emi_scenario", color=C.CLF_TARGET, orientation="h",
                  color_discrete_map=colors, category_orders={C.CLF_TARGET: C.CLASS_ORDER},
                  title="Eligibility share by scenario", labels={"emi_scenario": "", "share": "share"})
-    fig.update_layout(xaxis_tickformat=".0%", legend_title_text="", bargap=0.35, margin_t=115)  # room if the legend wraps
+    fig.update_layout(xaxis_tickformat=".0%", legend_title_text="", bargap=0.35, margin_t=115, height=PAIR_H)
     fig.update_traces(marker_line_color="white", marker_line_width=2)   # 2px surface gap between segments
     chart(fig, a)
-    cat = b.selectbox("Break down by", ["education", "employment_type", "company_type", "house_type",
-                                        "marital_status", "existing_loans", "gender"])
     share2 = d.groupby(cat)[C.CLF_TARGET].value_counts(normalize=True).rename("share").reset_index()
     fig2 = px.bar(share2, x=cat, y="share", color=C.CLF_TARGET, color_discrete_map=colors,
                   category_orders={C.CLF_TARGET: C.CLASS_ORDER}, title=f"Eligibility by {cat}")
-    fig2.update_layout(yaxis_tickformat=".0%", legend_title_text="", bargap=0.35, margin_t=115)
+    fig2.update_layout(yaxis_tickformat=".0%", legend_title_text="", bargap=0.35, margin_t=115, height=PAIR_H)
     fig2.update_traces(marker_line_color="white", marker_line_width=2)
     chart(fig2, b)
 
@@ -75,13 +77,13 @@ with tab2:
     num_cols = ["monthly_salary", "credit_score", "disposable_income", "debt_to_income",
                 "expense_to_income", "requested_emi_to_income", "bank_balance", "emergency_fund",
                 "risk_score", C.REG_TARGET]
+    x = st.pills("Variable for the left-hand box plot", num_cols, default="disposable_income") or "disposable_income"
     a, b = st.columns(2)
-    x = a.selectbox("Variable", num_cols, index=2)
     lo, hi = d[x].quantile([0.01, 0.99])
     fig = px.box(d[d[x].between(lo, hi)], x=C.CLF_TARGET, y=x, color=C.CLF_TARGET,
                  color_discrete_map=colors, category_orders={C.CLF_TARGET: C.CLASS_ORDER},
                  title=f"{x} by eligibility (1st-99th pct)", points=False)
-    fig.update_layout(showlegend=False)
+    fig.update_layout(showlegend=False, height=PAIR_H, margin_t=115)
     chart(fig, a)
     pts = d.sample(min(4000, len(d)), random_state=0)
     fig = px.scatter(pts, x="disposable_income", y=C.REG_TARGET, color=C.CLF_TARGET,
@@ -90,9 +92,11 @@ with tab2:
                      title="Disposable income vs max monthly EMI",
                      hover_data=["monthly_salary", "credit_score", "emi_scenario"])
     fig.update_traces(marker_size=5)
+    fig.update_layout(height=PAIR_H, margin_t=115, legend_title_text="")
     chart(fig, b)
     fig = px.histogram(d, x=C.REG_TARGET, nbins=80, color_discrete_sequence=[PRIMARY],
                        title="Distribution of max monthly EMI")
+    fig.update_layout(height=380)
     chart(fig)
 
 with tab3:

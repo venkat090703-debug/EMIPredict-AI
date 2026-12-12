@@ -28,7 +28,7 @@ from mlflow.models import infer_signature
 from mlflow.tracking import MlflowClient
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score, classification_report,
+from sklearn.metrics import (ConfusionMatrixDisplay, confusion_matrix, accuracy_score, classification_report,
                              f1_score, mean_absolute_error, mean_absolute_percentage_error,
                              precision_score, r2_score, recall_score, roc_auc_score,
                              root_mean_squared_error)
@@ -251,12 +251,14 @@ def finalize(best, task, test, client: MlflowClient):
             test_metrics = clf_metrics(y_te, pred, proba, prefix="test_")
             path = MODEL_FIG_DIR / "champion_classifier_confusion_test.png"
             plot_confusion(y_te, pred, f"Champion {best['model']} - TEST", path)
+            extra = {"test_confusion": confusion_matrix(y_te, pred, labels=range(len(C.CLASS_ORDER))).tolist()}
         else:
             y_te = test[C.REG_TARGET].values
             pred = pipe.predict(X_te)
             test_metrics = reg_metrics(y_te, pred, prefix="test_")
             path = MODEL_FIG_DIR / "champion_regressor_test.png"
             plot_regression(y_te, pred, f"Champion {best['model']} - TEST", path)
+            extra = {}
         mlflow.log_metrics(test_metrics)
         mlflow.log_artifact(str(path), "plots")
         mlflow.set_tag("champion", "true")
@@ -274,7 +276,7 @@ def finalize(best, task, test, client: MlflowClient):
     # Export for the Streamlit app (cloud cannot reach a local MLflow server)
     fname = "best_classifier.joblib" if is_clf else "best_regressor.joblib"
     joblib.dump(pipe, C.MODELS_DIR / fname, compress=3)
-    return test_metrics, version
+    return test_metrics, version, extra
 
 
 def main():
@@ -302,7 +304,7 @@ def main():
         print(f"\n=== {task.upper()} ===")
         results = run_experiment(task, train, val, tag)
         best = select_best(results, is_clf)
-        test_metrics, version = finalize(best, task, test, client)
+        test_metrics, version, extra = finalize(best, task, test, client)
         print(f"  champion: {best['model']} (registry v{version})  test: "
               + ", ".join(f"{k}={v:.4f}" for k, v in test_metrics.items()))
         summary[task] = {
@@ -310,6 +312,7 @@ def main():
             "registry_version": version, "test_metrics": test_metrics,
             "selection_metric": "val_f1_macro" if is_clf else "val_rmse",
             "all_models": [{k: v for k, v in r.items() if k != "pipeline"} for r in results],
+            **extra,
         }
         imp = feature_importance(best["pipeline"])
         if imp is not None:

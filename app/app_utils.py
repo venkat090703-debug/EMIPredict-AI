@@ -40,9 +40,10 @@ GOLD_INK = "#8a6d1d"    # gold text on white (4.9:1)
 GOLD_TINT = "#faf3dc"
 # ---- gradients (same palette, blended) ----
 G_LIGHT = "linear-gradient(160deg, #ffffff 0%, #fbf8f0 60%, #f5eedb 100%)"            # white -> ivory -> pale gold
-G_CHAMP = "linear-gradient(150deg, #fbf1d6 0%, #f1dfae 55%, #e5c77f 100%)"            # champagne gold (KPI, result, tiles)
+G_CHAMP = "linear-gradient(150deg, #e8c58e 0%, #c99654 55%, #a06c33 100%)"            # bronze (KPI, result, tiles)
+# champagne alternative: "linear-gradient(150deg, #fbf1d6 0%, #f1dfae 55%, #e5c77f 100%)"
 G_CHART = "linear-gradient(160deg, #fffaf0 0%, #f8eed6 100%)"                         # pale champagne behind charts
-CHAMP_LINE = "#d9bf7a"
+CHAMP_LINE = "#b98444"
 G_DARK = "linear-gradient(160deg, #1f1f26 0%, #16161b 55%, #1c1912 100%)"             # onyx -> warm onyx
 G_GOLD = "linear-gradient(135deg, #f7e19a 0%, #d4af37 50%, #a8841c 100%)"             # light gold -> deep gold
 G_GOLD_SOFT = "linear-gradient(135deg, #fbf1cf, #f1dc93)"
@@ -162,26 +163,36 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 .kpi .ic {{width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none;
     background: linear-gradient(150deg, {ONYX_2}, {ONYX}); color: {GOLD_LIGHT}; box-shadow: 0 4px 12px rgba(18,18,22,.30);}}
 .kpi .ic .mi {{font-size: 24px;}}
-.kpi .label {{color: #4d4637; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600;}}
+.kpi .label {{color: #3a2810; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600;}}
 .kpi .value {{font-size: 1.85rem; font-weight: 700; color: {INK}; line-height: 1.2; letter-spacing: -.01em;}}
-.kpi .sub {{color: #4d4637; font-size: .78rem; margin-top: .1rem;}}
+.kpi .sub {{color: #3a2810; font-size: .78rem; margin-top: .1rem;}}
 .kpi.sm {{padding: .8rem .9rem; gap: .7rem; min-height: 6.2rem;}}
 .kpi.sm .ic {{width: 36px; height: 36px; border-radius: 10px;}}
 .kpi.sm .ic .mi {{font-size: 20px;}}
 .kpi.sm .value {{font-size: 1.35rem;}}
-.kpi .sub.good {{color: #006c10; font-weight: 600;}} .kpi .sub.bad {{color: #b3261e; font-weight: 600;}}
+.kpi .sub.good {{color: #0b4a12; font-weight: 700;}} .kpi .sub.bad {{color: #6e120e; font-weight: 700;}}
 
 .verdict {{background: {G_CHAMP}; border: 1px solid {CHAMP_LINE}; border-left: 6px solid; border-radius: 16px;
     padding: 1.1rem 1.3rem; box-shadow: {SHADOW}; display: flex; gap: 1rem; align-items: center; height: 100%;}}
 .verdict .vi {{width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff;}}
 .verdict .vi .mi {{font-size: 32px; font-variation-settings: 'FILL' 1;}}
-.verdict .cap {{color: {INK_2}; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600;}}
+.verdict .cap {{color: #3a2810; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600;}}
 .verdict .title {{font-size: 1.75rem; font-weight: 700; color: {INK}; line-height: 1.15;}}
-.verdict .conf {{color: {INK_2}; font-size: .88rem;}}
+.verdict .conf {{color: #3a2810; font-size: .88rem;}}
 .section-label {{display: flex; align-items: center; gap: .45rem; color: {GOLD}; font-size: .74rem;
     text-transform: uppercase; letter-spacing: .18em; margin: .5rem 0 .6rem 0; font-weight: 700;}}
 .section-label .mi {{font-size: 18px;}}
 .section-label:after {{content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212,175,55,.6), transparent); margin-left: .4rem;}}
+
+/* ---- equal-height rows: containers keyed "eq_..." stretch their cards to the tallest column ---- */
+[class*="st-key-eq_"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] {{height: 100%;}}
+[class*="st-key-eq_"] [data-testid="stElementContainer"]:has(.verdict, .kpi) {{flex: 1 1 auto;}}
+[class*="st-key-eq_"] [data-testid="stElementContainer"]:has(.verdict, .kpi) [data-testid="stMarkdown"],
+[class*="st-key-eq_"] [data-testid="stElementContainer"]:has(.verdict, .kpi) [data-testid="stMarkdown"] > div,
+[class*="st-key-eq_"] [data-testid="stElementContainer"]:has(.verdict, .kpi) [data-testid="stMarkdownContainer"] {{height: 100%;}}
+/* Streamlit gives markdown a -16px bottom margin; cards must sit exactly in their slot */
+[data-testid="stMarkdownContainer"]:has(> .kpi, > .verdict, > .card) {{margin-bottom: 0 !important;}}
+[data-testid="stTab"]:focus, [data-testid="stTab"]:focus-visible {{outline: none !important; box-shadow: none !important;}}
 
 /* ---- Streamlit widgets ------------------------------------------------------------------ */
 [data-testid="stPlotlyChart"] {{background: {G_CHART}; border: 1px solid {LINE}; border-radius: 16px;
