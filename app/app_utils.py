@@ -1,4 +1,7 @@
-"""Shared helpers, the ivory & onyx theme (light content, dark chrome, gold accents) and UI components."""
+"""Shared helpers, the onyx & ivory theme (2/3 dark, 1/3 light, gold accents) and UI components.
+
+Dark: page, navigation, banners, inputs, tabs, tables, buttons.  Light: KPI cards, result card, charts.
+"""
 import json
 import sys
 from pathlib import Path
@@ -16,9 +19,11 @@ from src import config as C
 
 # ---- Theme tokens ------------------------------------------------------------------
 # Light content plane ...
-BG = "#f4f2ed"          # ivory page background
+BG = "#0e0e11"          # dark page background
 CARD = "#ffffff"        # cards, charts, inputs
-LINE = "#e6e1d6"        # hairline borders
+LINE = "#e6e1d6"        # hairline borders on light cards
+D_SURF = "#18181d"      # dark panels, buttons
+D_LINE = "#2e2c28"      # hairline borders on dark
 INK = "#17171b"         # primary text
 INK_2 = "#5f5b52"       # secondary text (5.9:1 on white)
 GRID = "#ece9e2"
@@ -65,16 +70,16 @@ _tpl.layout.update(
 pio.templates["emi_ivory"] = _tpl
 pio.templates.default = "emi_ivory"
 
-SHADOW = "0 1px 2px rgba(18,18,22,.04), 0 8px 24px rgba(18,18,22,.06)"
+SHADOW = "0 1px 2px rgba(0,0,0,.25), 0 10px 28px rgba(0,0,0,.35)"
 
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block');
 html, body, [class*="css"] {{font-family: 'Inter', 'Segoe UI', sans-serif;}}
-.stApp {{background: {BG};}}
+.stApp {{background: radial-gradient(1100px 480px at 90% -8%, rgba(212,175,55,.09), transparent 60%), {BG};}}
 .block-container {{padding-top: 4.6rem; max-width: 1380px;}}
-h1, h2, h3, h4 {{color: {INK};}}
+h1, h2, h3, h4 {{color: {ON_DARK};}}
 .mi {{font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; line-height: 1;
        letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
        -webkit-font-smoothing: antialiased; font-feature-settings: 'liga'; vertical-align: middle;}}
@@ -94,7 +99,7 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 
 /* ---- page banner (dark) ------------------------------------------------------------- */
 .page-hero {{position: relative; overflow: hidden; border-radius: 20px; padding: 1.7rem 2rem 1.6rem 2rem;
-    margin-bottom: 1.5rem; color: {ON_DARK}; box-shadow: 0 14px 34px rgba(18,18,22,.18);
+    margin-bottom: 1.5rem; color: {ON_DARK}; box-shadow: 0 14px 34px rgba(0,0,0,.35); border: 1px solid rgba(212,175,55,.28);
     background:
       radial-gradient(520px 220px at 100% 0%, rgba(212,175,55,.22), transparent 70%),
       linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 28px 28px,
@@ -120,7 +125,7 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 
 /* ---- home hero ------------------------------------------------------------------------ */
 .hero {{position: relative; overflow: hidden; border-radius: 26px; text-align: center;
-    padding: 3.6rem 2rem 3.1rem 2rem; margin-bottom: 1.8rem; box-shadow: 0 20px 50px rgba(18,18,22,.22);
+    padding: 3.6rem 2rem 3.1rem 2rem; margin-bottom: 1.8rem; box-shadow: 0 20px 50px rgba(0,0,0,.4); border: 1px solid rgba(212,175,55,.30);
     background:
       radial-gradient(600px 260px at 50% -10%, rgba(212,175,55,.30), transparent 70%),
       radial-gradient(380px 380px at 105% 110%, rgba(212,175,55,.16), transparent 70%),
@@ -162,34 +167,34 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 .verdict .cap {{color: {INK_2}; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600;}}
 .verdict .title {{font-size: 1.75rem; font-weight: 700; color: {INK}; line-height: 1.15;}}
 .verdict .conf {{color: {INK_2}; font-size: .88rem;}}
-.section-label {{display: flex; align-items: center; gap: .45rem; color: {GOLD_INK}; font-size: .74rem;
+.section-label {{display: flex; align-items: center; gap: .45rem; color: {GOLD}; font-size: .74rem;
     text-transform: uppercase; letter-spacing: .18em; margin: .5rem 0 .6rem 0; font-weight: 700;}}
 .section-label .mi {{font-size: 18px;}}
-.section-label:after {{content: ""; flex: 1; height: 1px; background: {LINE}; margin-left: .4rem;}}
+.section-label:after {{content: ""; flex: 1; height: 1px; background: {D_LINE}; margin-left: .4rem;}}
 
 /* ---- Streamlit widgets ------------------------------------------------------------------ */
 [data-testid="stPlotlyChart"] {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px;
     padding: .55rem .75rem .35rem .75rem; box-shadow: {SHADOW};}}
-[data-testid="stDataFrame"] {{border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; box-shadow: {SHADOW};}}
-div[data-testid="stMetric"] {{background: {CARD}; border: 1px solid {LINE}; border-radius: 14px; padding: .8rem 1rem;
+[data-testid="stDataFrame"] {{border: 1px solid {D_LINE}; border-radius: 12px; overflow: hidden; box-shadow: {SHADOW};}}
+div[data-testid="stMetric"] {{background: {D_SURF}; border: 1px solid {D_LINE}; border-radius: 14px; padding: .8rem 1rem;
     box-shadow: {SHADOW};}}
-[data-testid="stTab"] p {{font-weight: 500; color: {INK_2};}}
-[data-testid="stTab"][aria-selected="true"] p {{color: {INK}; font-weight: 600;}}
+[data-testid="stTab"] p {{font-weight: 500; color: {ON_DARK_2};}}
+[data-testid="stTab"][aria-selected="true"] p {{color: {ON_DARK}; font-weight: 600;}}
 [data-testid="stTab"] .react-aria-SelectionIndicator {{background: {GOLD} !important; height: 3px;}}
-[data-testid="stTab"][aria-selected="true"] [data-testid="stIconMaterial"] {{color: {GOLD_INK};}}
-div[data-testid="stForm"] {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; box-shadow: {SHADOW};}}
-div[data-testid="stExpander"] details {{background: {CARD}; border-color: {LINE}; border-radius: 14px;}}
+[data-testid="stTab"][aria-selected="true"] [data-testid="stIconMaterial"] {{color: {GOLD};}}
+div[data-testid="stForm"] {{background: {D_SURF}; border: 1px solid {D_LINE}; border-radius: 16px; box-shadow: {SHADOW};}}
+div[data-testid="stExpander"] details {{background: {D_SURF}; border-color: {D_LINE}; border-radius: 14px;}}
 
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {{
-    background: {CARD}; color: {INK}; border: 1px solid {LINE}; border-radius: 12px; font-weight: 500;
-    box-shadow: 0 1px 2px rgba(18,18,22,.05); transition: all .15s;}}
+    background: {D_SURF}; color: {ON_DARK}; border: 1px solid #3a362e; border-radius: 12px; font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: all .15s;}}
 .stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {{
-    border-color: {GOLD}; color: {GOLD_INK}; background: {GOLD_TINT};}}
+    border-color: {GOLD}; color: {GOLD_LIGHT}; background: rgba(212,175,55,.08);}}
 .stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primaryFormSubmit"] {{
-    background: linear-gradient(135deg, {ONYX_2}, {ONYX}); color: {GOLD_LIGHT}; border: 1px solid rgba(212,175,55,.55);
-    font-weight: 600; box-shadow: 0 6px 18px rgba(18,18,22,.22);}}
+    background: linear-gradient(135deg, {GOLD_LIGHT}, {GOLD} 55%, #b8901f); color: {ONYX}; border: none;
+    font-weight: 700; box-shadow: 0 6px 20px rgba(212,175,55,.22);}}
 .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primaryFormSubmit"]:hover {{
-    color: #fff; border-color: {GOLD}; box-shadow: 0 8px 26px rgba(212,175,55,.30); background: linear-gradient(135deg, #26262d, {ONYX});}}
+    color: {ONYX}; box-shadow: 0 8px 28px rgba(212,175,55,.38); background: linear-gradient(135deg, #f7e19a, {GOLD_LIGHT} 45%, {GOLD});}}
 .stButton > button:disabled {{opacity: .45;}}
 </style>
 """
@@ -236,7 +241,7 @@ def verdict(label: str, confidence: float):
     conf = ">99.9%" if confidence > 0.999 else f"{confidence:.1%}"
     st.markdown(
         f'<div class="verdict" style="border-left-color:{STATUS[label]};background:linear-gradient(90deg,'
-        f'{STATUS_TINT[label]},{CARD} 70%)"><div class="vi" style="background:{STATUS[label]}">'
+        f'{STATUS_TINT[label]},transparent 70%),{CARD}"><div class="vi" style="background:{STATUS[label]}">'
         f'{mi(STATUS_ICON[label])}</div><div><div class="cap">Model decision</div>'
         f'<div class="title">{STATUS_LABEL[label]}</div>'
         f'<div class="conf">Confidence <b>{conf}</b></div></div></div>', unsafe_allow_html=True)
@@ -282,19 +287,19 @@ def icon(path: str) -> str:
 
 NAV_CSS = f"""
 <style>
-.st-key-pagenav {{border-top: 1px solid {LINE}; margin-top: 2.2rem; padding-top: 1.2rem;}}
+.st-key-pagenav {{border-top: 1px solid {D_LINE}; margin-top: 2.2rem; padding-top: 1.2rem;}}
 .st-key-pagenav .stButton > button {{height: 3.2rem;}}
 .st-key-pagenav .stButton > button p {{font-size: 1rem;}}
 
 .st-key-home_main .stButton > button {{height: 7.6rem; border-radius: 22px; position: relative; overflow: hidden;
-    background: radial-gradient(500px 160px at 50% 0%, rgba(212,175,55,.28), transparent 70%),
-                linear-gradient(135deg, {ONYX_2}, {ONYX});
-    border: 1px solid rgba(212,175,55,.6); box-shadow: 0 16px 40px rgba(18,18,22,.25), 0 0 0 6px rgba(212,175,55,.08);}}
+    background: radial-gradient(500px 160px at 50% 0%, rgba(255,255,255,.35), transparent 70%),
+                linear-gradient(135deg, {GOLD_LIGHT}, {GOLD} 55%, #a8841c);
+    border: none; box-shadow: 0 16px 40px rgba(212,175,55,.22), 0 0 0 6px rgba(212,175,55,.10);}}
 .st-key-home_main .stButton > button:hover {{transform: translateY(-2px);
     box-shadow: 0 20px 48px rgba(212,175,55,.28), 0 0 0 6px rgba(212,175,55,.14);}}
 .st-key-home_main .stButton > button p {{font-size: 2.2rem; font-family: 'Cormorant Garamond', Georgia, serif;
-    font-weight: 700; letter-spacing: .02em; color: {GOLD_LIGHT};}}
-.st-key-home_main .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.6rem; color: {GOLD}; margin-right: .7rem;}}
+    font-weight: 700; letter-spacing: .02em; color: {ONYX};}}
+.st-key-home_main .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.6rem; color: {ONYX}; margin-right: .7rem;}}
 
 .st-key-home_more .stButton > button {{height: 6.4rem; border-radius: 18px; background: {CARD}; border: 1px solid {LINE};
     box-shadow: {SHADOW};}}
