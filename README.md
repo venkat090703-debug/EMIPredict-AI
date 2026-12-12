@@ -1,5 +1,7 @@
 # EMIPredict AI — Intelligent Financial Risk Assessment Platform
 
+**Live app:** https://venkat090703-debug-emipredict-ai-apphome-pbbjpb.streamlit.app
+
 Machine-learning platform that predicts, for a loan applicant:
 1. **EMI eligibility** — `Eligible` / `High_Risk` / `Not_Eligible` (classification)
 2. **Maximum safe monthly EMI** in INR (regression)
@@ -39,6 +41,5 @@ The home page holds only navigation buttons; every page has Back / Next buttons.
 Streamlit Cloud → main file `app/Home.py`, Python 3.13, dependencies from `requirements.txt`.
 
 ## Documentation
-* **[TUTORIAL.md](TUTORIAL.md)** — a full step-by-step walkthrough of every stage, with reasoning
 * [Business impact report](reports/Business_Impact_Report.md) — time saved, error costs, counter-offer opportunity, recommendations
 * [Data quality report](reports/data_quality_report.md) · [EDA report](reports/EDA_report.md) · [Model comparison](reports/model_comparison.csv)
