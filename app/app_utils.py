@@ -40,6 +40,9 @@ GOLD_INK = "#8a6d1d"    # gold text on white (4.9:1)
 GOLD_TINT = "#faf3dc"
 # ---- gradients (same palette, blended) ----
 G_LIGHT = "linear-gradient(160deg, #ffffff 0%, #fbf8f0 60%, #f5eedb 100%)"            # white -> ivory -> pale gold
+G_CHAMP = "linear-gradient(150deg, #fbf1d6 0%, #f1dfae 55%, #e5c77f 100%)"            # champagne gold (KPI, result, tiles)
+G_CHART = "linear-gradient(160deg, #fffaf0 0%, #f8eed6 100%)"                         # pale champagne behind charts
+CHAMP_LINE = "#d9bf7a"
 G_DARK = "linear-gradient(160deg, #1f1f26 0%, #16161b 55%, #1c1912 100%)"             # onyx -> warm onyx
 G_GOLD = "linear-gradient(135deg, #f7e19a 0%, #d4af37 50%, #a8841c 100%)"             # light gold -> deep gold
 G_GOLD_SOFT = "linear-gradient(135deg, #fbf1cf, #f1dc93)"
@@ -128,7 +131,7 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 .stepper .st .mi {{font-size: 16px;}}
 .stepper .st.on {{color: {ONYX}; background: {GOLD}; border-color: {GOLD}; font-weight: 600;}}
 .stepper .st.done {{color: {GOLD_LIGHT}; border-color: rgba(212,175,55,.35);}}
-@media (max-width: 1100px) {{.stepper {{display: none;}}}}
+@media (max-width: 1200px) {{.stepper {{display: none;}}}}
 
 
 /* ---- home hero ------------------------------------------------------------------------ */
@@ -152,23 +155,23 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 /* ---- cards & KPIs ---------------------------------------------------------------------- */
 .card {{background: {G_LIGHT}; border: 1px solid {LINE}; border-radius: 16px; padding: 1.3rem 1.35rem;
     box-shadow: {SHADOW}; margin-bottom: .6rem;}}
-.kpi {{background: {G_LIGHT}; border: 1px solid {LINE}; border-radius: 16px; padding: 1rem 1.15rem;
+.kpi {{background: {G_CHAMP}; border: 1px solid {CHAMP_LINE}; min-height: 7.4rem; border-radius: 16px; padding: 1rem 1.15rem;
     box-shadow: {SHADOW}; display: flex; gap: .9rem; align-items: flex-start; height: 100%;
     transition: transform .15s, box-shadow .15s, border-color .15s;}}
 .kpi:hover {{transform: translateY(-2px); border-color: rgba(212,175,55,.6);}}
 .kpi .ic {{width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none;
-    background: {G_GOLD}; color: {ONYX}; box-shadow: 0 4px 12px rgba(184,144,31,.30);}}
+    background: linear-gradient(150deg, {ONYX_2}, {ONYX}); color: {GOLD_LIGHT}; box-shadow: 0 4px 12px rgba(18,18,22,.30);}}
 .kpi .ic .mi {{font-size: 24px;}}
-.kpi .label {{color: {INK_2}; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600;}}
+.kpi .label {{color: #4d4637; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600;}}
 .kpi .value {{font-size: 1.85rem; font-weight: 700; color: {INK}; line-height: 1.2; letter-spacing: -.01em;}}
-.kpi .sub {{color: {INK_2}; font-size: .78rem; margin-top: .1rem;}}
-.kpi.sm {{padding: .8rem .9rem; gap: .7rem;}}
+.kpi .sub {{color: #4d4637; font-size: .78rem; margin-top: .1rem;}}
+.kpi.sm {{padding: .8rem .9rem; gap: .7rem; min-height: 6.2rem;}}
 .kpi.sm .ic {{width: 36px; height: 36px; border-radius: 10px;}}
 .kpi.sm .ic .mi {{font-size: 20px;}}
 .kpi.sm .value {{font-size: 1.35rem;}}
 .kpi .sub.good {{color: #006c10; font-weight: 600;}} .kpi .sub.bad {{color: #b3261e; font-weight: 600;}}
 
-.verdict {{background: {G_LIGHT}; border: 1px solid {LINE}; border-left: 6px solid; border-radius: 16px;
+.verdict {{background: {G_CHAMP}; border: 1px solid {CHAMP_LINE}; border-left: 6px solid; border-radius: 16px;
     padding: 1.1rem 1.3rem; box-shadow: {SHADOW}; display: flex; gap: 1rem; align-items: center; height: 100%;}}
 .verdict .vi {{width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff;}}
 .verdict .vi .mi {{font-size: 32px; font-variation-settings: 'FILL' 1;}}
@@ -181,7 +184,7 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 .section-label:after {{content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212,175,55,.6), transparent); margin-left: .4rem;}}
 
 /* ---- Streamlit widgets ------------------------------------------------------------------ */
-[data-testid="stPlotlyChart"] {{background: {G_LIGHT}; border: 1px solid {LINE}; border-radius: 16px;
+[data-testid="stPlotlyChart"] {{background: {G_CHART}; border: 1px solid {LINE}; border-radius: 16px;
     padding: .55rem .75rem .35rem .75rem; box-shadow: {SHADOW};}}
 div[data-baseweb="select"] > div, div[data-baseweb="input"], div[data-baseweb="input"] input,
 div[data-baseweb="base-input"], [data-testid="stFileUploaderDropzone"] {{
@@ -209,11 +212,13 @@ div[data-testid="stExpander"] details {{background: {G_DARK}; border-color: {D_L
     color: {ONYX}; box-shadow: 0 8px 28px rgba(212,175,55,.38); background: linear-gradient(135deg, #f7e19a, {GOLD_LIGHT} 45%, {GOLD});}}
 .stButton > button:disabled {{opacity: .45;}}
 /* ---- responsive: tablets (<= 1024px) and phones (<= 640px) ----------------------------- */
-@media (max-width: 1024px) {{
-  .block-container {{padding-left: 1.4rem; padding-right: 1.4rem;}}
+@media (max-width: 1200px) {{
   /* the two-panel pages (prediction, data management) become one column */
   .st-key-split > div > [data-testid="stHorizontalBlock"] {{flex-direction: column;}}
   .st-key-split > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{width: 100% !important; flex: 1 1 100% !important;}}
+}}
+@media (max-width: 1024px) {{
+  .block-container {{padding-left: 1.4rem; padding-right: 1.4rem;}}
   /* KPI rows of 4-6 tiles wrap into a 2-up grid */
   [data-testid="stHorizontalBlock"]:has(.kpi) {{flex-wrap: wrap; row-gap: 1rem;}}
   [data-testid="stHorizontalBlock"]:has(.kpi) > [data-testid="stColumn"] {{flex: 1 1 calc(50% - 1rem) !important;
@@ -306,7 +311,7 @@ def verdict(label: str, confidence: float):
     conf = ">99.9%" if confidence > 0.999 else f"{confidence:.1%}"
     st.markdown(
         f'<div class="verdict" style="border-left-color:{STATUS[label]};background:linear-gradient(90deg,'
-        f'{STATUS_TINT[label]},transparent 70%),{G_LIGHT}"><div class="vi" style="background:{STATUS[label]}">'
+        f'{STATUS_TINT[label]},transparent 70%),{G_CHAMP}"><div class="vi" style="background:{STATUS[label]}">'
         f'{mi(STATUS_ICON[label])}</div><div><div class="cap">Model decision</div>'
         f'<div class="title">{STATUS_LABEL[label]}</div>'
         f'<div class="conf">Confidence <b>{conf}</b></div></div></div>', unsafe_allow_html=True)
@@ -366,13 +371,13 @@ NAV_CSS = f"""
     font-weight: 700; letter-spacing: .02em; color: {ONYX};}}
 .st-key-home_main .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.6rem; color: {ONYX}; margin-right: .7rem;}}
 
-.st-key-home_more .stButton > button {{height: 6.4rem; border-radius: 18px; background: {G_LIGHT}; border: 1px solid {LINE};
+.st-key-home_more .stButton > button {{height: 6.4rem; border-radius: 18px; background: {G_CHAMP}; border: 1px solid {CHAMP_LINE};
     box-shadow: {SHADOW};}}
-.st-key-home_more .stButton > button:hover {{transform: translateY(-3px); border-color: {GOLD}; background: {G_LIGHT};
+.st-key-home_more .stButton > button:hover {{transform: translateY(-3px); border-color: {GOLD}; background: {G_CHAMP};
     box-shadow: 0 14px 32px rgba(18,18,22,.10), inset 0 -3px 0 {GOLD};}}
 .st-key-home_more .stButton > button p {{font-size: 1.5rem; font-family: 'Cormorant Garamond', Georgia, serif;
     font-weight: 700; color: {INK};}}
-.st-key-home_more .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.1rem; color: {GOLD_MARK}; margin-right: .6rem;}}
+.st-key-home_more .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.1rem; color: {ONYX}; margin-right: .6rem;}}
 @media (max-width: 640px) {{
   .st-key-home_main .stButton > button {{height: 5.2rem; border-radius: 18px;}}
   .st-key-home_main .stButton > button p {{font-size: 1.65rem;}}

@@ -40,7 +40,7 @@ if d.empty:
 
 section("Summary of the filtered applicants", "monitoring")
 tiles = [("Applicants", f"{len(d):,}", f"{len(d) / len(df):.0%} of the sample", "groups"),
-         ("Eligible", f"{(d[C.CLF_TARGET] == 'Eligible').mean():.1%}", "share approved outright", "verified"),
+         ("Eligible", f"{(d[C.CLF_TARGET] == 'Eligible').mean():.1%}", "approved outright", "verified"),
          ("Median salary", f"₹{d['monthly_salary'].median():,.0f}", "per month", "payments"),
          ("Median max EMI", f"₹{d[C.REG_TARGET].median():,.0f}", "safe monthly EMI", "shield")]
 for col, (lab, val, sub, ic) in zip(st.columns(4), tiles):
@@ -59,7 +59,7 @@ with tab1:
     fig = px.bar(share, x="share", y="emi_scenario", color=C.CLF_TARGET, orientation="h",
                  color_discrete_map=colors, category_orders={C.CLF_TARGET: C.CLASS_ORDER},
                  title="Eligibility share by scenario", labels={"emi_scenario": "", "share": "share"})
-    fig.update_layout(xaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
+    fig.update_layout(xaxis_tickformat=".0%", legend_title_text="", bargap=0.35, margin_t=115)  # room if the legend wraps
     fig.update_traces(marker_line_color="white", marker_line_width=2)   # 2px surface gap between segments
     chart(fig, a)
     cat = b.selectbox("Break down by", ["education", "employment_type", "company_type", "house_type",
@@ -67,7 +67,7 @@ with tab1:
     share2 = d.groupby(cat)[C.CLF_TARGET].value_counts(normalize=True).rename("share").reset_index()
     fig2 = px.bar(share2, x=cat, y="share", color=C.CLF_TARGET, color_discrete_map=colors,
                   category_orders={C.CLF_TARGET: C.CLASS_ORDER}, title=f"Eligibility by {cat}")
-    fig2.update_layout(yaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
+    fig2.update_layout(yaxis_tickformat=".0%", legend_title_text="", bargap=0.35, margin_t=115)
     fig2.update_traces(marker_line_color="white", marker_line_width=2)
     chart(fig2, b)
 
