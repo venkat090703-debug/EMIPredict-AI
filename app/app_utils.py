@@ -1,4 +1,4 @@
-"""Shared helpers, dark & gold theme and UI components for every page."""
+"""Shared helpers, the ivory & onyx theme (light content, dark chrome, gold accents) and UI components."""
 import json
 import sys
 from pathlib import Path
@@ -14,107 +14,183 @@ import streamlit as st
 
 from src import config as C
 
-# ---- Theme tokens (dark & gold) -------------------------------------------------
-BG = "#0f0f11"          # app background
-SURFACE = "#17171b"     # cards / panels
-SURFACE_2 = "#1f1f25"   # raised elements
-BORDER = "#2c2a26"
-GOLD = "#d4af37"        # brand accent
+# ---- Theme tokens ------------------------------------------------------------------
+# Light content plane ...
+BG = "#f4f2ed"          # ivory page background
+CARD = "#ffffff"        # cards, charts, inputs
+LINE = "#e6e1d6"        # hairline borders
+INK = "#17171b"         # primary text
+INK_2 = "#5f5b52"       # secondary text (5.9:1 on white)
+GRID = "#ece9e2"
+# ... dark chrome (nav bar, banners, primary buttons)
+ONYX = "#121216"
+ONYX_2 = "#1d1d23"
+ON_DARK = "#ece6d6"
+ON_DARK_2 = "#a39d8f"
+# ... gold accent
+GOLD = "#d4af37"        # on dark surfaces
 GOLD_LIGHT = "#f1d47a"
-GOLD_DEEP = "#8a6d1d"
-TEXT = "#ece6d6"        # warm off-white
-TEXT_2 = "#a39d8f"      # muted
-GRID = "#2a2a30"
-NEUTRAL = "#5d5a54"     # outflows / neutral marks
+GOLD_MARK = "#b8901f"   # chart marks on white
+GOLD_INK = "#8a6d1d"    # gold text on white (4.9:1)
+GOLD_TINT = "#faf3dc"
 
-PRIMARY = GOLD          # single-series charts use the brand gold
-# Categorical slots - the reference palette's dark-mode steps (validated on a dark surface)
-CATEGORICAL = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
-# Eligibility is a state -> status palette (all clear 3:1 on dark), always shown with a text label
+TEXT, TEXT_2 = INK, INK_2   # names kept for the pages
+SURFACE = CARD
+NEUTRAL = "#a8a397"         # outflows / neutral marks
+PRIMARY = GOLD_MARK         # single-series charts use the brand gold
+# Categorical slots - the reference palette's light-mode steps, fixed order
+CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# Eligibility is a state -> status palette, always shown with an icon + text label
 STATUS = {"Eligible": "#0aac23", "High_Risk": "#f18a59", "Not_Eligible": "#dc3c3d"}
-STATUS_TINT = {"Eligible": "rgba(10,172,35,.12)", "High_Risk": "rgba(241,138,89,.13)",
-               "Not_Eligible": "rgba(220,60,61,.13)"}
-DIVERGING = [[0, "#338ced"], [0.5, "#2a2a30"], [1, GOLD]]   # blue  <- neutral ->  gold
-STATUS_LABEL = {"Eligible": "✅ Eligible", "High_Risk": "⚠️ High Risk", "Not_Eligible": "⛔ Not Eligible"}
+STATUS_TINT = {"Eligible": "rgba(10,172,35,.08)", "High_Risk": "rgba(241,138,89,.10)",
+               "Not_Eligible": "rgba(220,60,61,.08)"}
+STATUS_ICON = {"Eligible": "verified", "High_Risk": "warning", "Not_Eligible": "block"}
+STATUS_LABEL = {"Eligible": "Eligible", "High_Risk": "High Risk", "Not_Eligible": "Not Eligible"}
+DIVERGING = [[0, "#257de0"], [0.5, "#efefef"], [1, GOLD_MARK]]   # blue <- neutral gray -> gold
 
 # ---- Plotly template ---------------------------------------------------------------
-_tpl = go.layout.Template(pio.templates["plotly_dark"])
+_tpl = go.layout.Template(pio.templates["plotly_white"])
 _tpl.layout.update(
-    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Inter, Segoe UI, sans-serif", color=TEXT, size=13),
-    title=dict(font=dict(size=20, color=GOLD_LIGHT, family="Cormorant Garamond, Georgia, serif"),
-               x=0, xanchor="left", y=0.98, yref="container", yanchor="top"),
+    paper_bgcolor=CARD, plot_bgcolor=CARD,
+    font=dict(family="Inter, Segoe UI, sans-serif", color=INK, size=13),
+    title=dict(font=dict(size=16, color=INK, family="Inter, Segoe UI, sans-serif", weight=600),
+               x=0, xanchor="left", y=0.97, yref="container", yanchor="top"),
     colorway=CATEGORICAL,
-    xaxis=dict(gridcolor=GRID, zerolinecolor=GRID, linecolor=GRID, tickfont=dict(color=TEXT_2)),
-    yaxis=dict(gridcolor=GRID, zerolinecolor=GRID, linecolor=GRID, tickfont=dict(color=TEXT_2)),
-    legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0, title_text="", font=dict(color=TEXT_2)),
-    margin=dict(l=10, r=10, t=85, b=10),
-    hoverlabel=dict(bgcolor=SURFACE_2, bordercolor=GOLD, font=dict(color=TEXT, size=12)),
+    xaxis=dict(gridcolor=GRID, zerolinecolor="#c2c2c2", linecolor="#c2c2c2", tickfont=dict(color=INK_2)),
+    yaxis=dict(gridcolor=GRID, zerolinecolor="#c2c2c2", linecolor="#c2c2c2", tickfont=dict(color=INK_2)),
+    legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0, title_text="", font=dict(color=INK_2)),
+    margin=dict(l=10, r=10, t=80, b=10),
+    hoverlabel=dict(bgcolor=ONYX, bordercolor=GOLD, font=dict(color=ON_DARK, size=12)),
 )
-pio.templates["emi_dark_gold"] = _tpl
-pio.templates.default = "emi_dark_gold"
+pio.templates["emi_ivory"] = _tpl
+pio.templates.default = "emi_ivory"
+
+SHADOW = "0 1px 2px rgba(18,18,22,.04), 0 8px 24px rgba(18,18,22,.06)"
 
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block');
 html, body, [class*="css"] {{font-family: 'Inter', 'Segoe UI', sans-serif;}}
-.stApp {{background: radial-gradient(1200px 500px at 85% -10%, rgba(212,175,55,.08), transparent 60%), {BG};}}
-.block-container {{padding-top: 4.2rem; max-width: 1380px;}}
-h1, h2, h3, h4 {{font-family: 'Cormorant Garamond', Georgia, serif !important; color: {TEXT}; letter-spacing: .01em;}}
-.kpi .value, .card .num, .verdict .title, .hero h1 {{font-variant-numeric: lining-nums tabular-nums; font-feature-settings: 'lnum' 1;}}
-h1 {{font-weight: 700 !important;}}
-h1 span, h2 span {{color: inherit;}}
-.gold {{color: {GOLD};}}
-.eyebrow {{color: {GOLD}; font-size: .74rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 600;}}
-.page-head {{border-bottom: 1px solid {BORDER}; padding-bottom: .9rem; margin-bottom: 1.3rem;}}
-.page-head h1 {{margin: .15rem 0 .2rem 0; font-size: 2.6rem;}}
-.page-head p {{color: {TEXT_2}; margin: 0;}}
+.stApp {{background: {BG};}}
+.block-container {{padding-top: 4.6rem; max-width: 1380px;}}
+h1, h2, h3, h4 {{color: {INK};}}
+.mi {{font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; line-height: 1;
+       letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
+       -webkit-font-smoothing: antialiased; font-feature-settings: 'liga'; vertical-align: middle;}}
+.kpi .value, .verdict .title, .page-hero h1 {{font-variant-numeric: lining-nums tabular-nums;}}
 
-.hero {{position: relative; overflow: hidden; border: 1px solid rgba(212,175,55,.35); border-radius: 22px;
-        padding: 2.6rem 2.8rem; margin-bottom: 1.6rem;
-        background: linear-gradient(135deg, #17171b 0%, #121214 55%, #1d1810 100%);}}
-.hero:after {{content: ""; position: absolute; right: -120px; top: -120px; width: 380px; height: 380px;
-              background: radial-gradient(circle, rgba(212,175,55,.22), transparent 65%);}}
-.hero h1 {{font-size: 3.4rem; margin: .3rem 0 .5rem 0; line-height: 1.05;
-           background: linear-gradient(90deg, {GOLD_LIGHT}, {GOLD} 45%, #b8901f);
-           -webkit-background-clip: text; -webkit-text-fill-color: transparent;}}
-.hero p {{color: {TEXT_2}; font-size: 1.1rem; max-width: 760px; margin: 0;}}
-.hero .chips {{margin-top: 1.3rem;}}
-.chip {{display: inline-block; border: 1px solid rgba(212,175,55,.45); color: {GOLD_LIGHT}; border-radius: 999px;
-        padding: .25rem .85rem; margin: 0 .45rem .45rem 0; font-size: .82rem; background: rgba(212,175,55,.06);}}
+/* ---- top navigation: onyx bar --------------------------------------------------- */
+header[data-testid="stHeader"] {{background: linear-gradient(90deg, {ONYX}, #1a1814 60%, {ONYX});
+    border-bottom: 1px solid rgba(212,175,55,.35); box-shadow: 0 4px 18px rgba(0,0,0,.18);}}
+header[data-testid="stHeader"] a[data-testid="stTopNavLink"] p,
+header[data-testid="stHeader"] a[data-testid="stTopNavLink"] span {{color: {ON_DARK_2} !important;}}
+header[data-testid="stHeader"] a[data-testid="stTopNavLink"]:hover {{background: rgba(212,175,55,.10);}}
+header[data-testid="stHeader"] a[data-testid="stTopNavLink"][aria-current="page"] {{background: rgba(212,175,55,.16);
+    box-shadow: inset 0 -2px 0 {GOLD};}}
+header[data-testid="stHeader"] a[data-testid="stTopNavLink"][aria-current="page"] p,
+header[data-testid="stHeader"] a[data-testid="stTopNavLink"][aria-current="page"] span {{color: {GOLD_LIGHT} !important;}}
+header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{color: {ON_DARK_2}; fill: {ON_DARK_2};}}
 
-.card {{background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 16px; padding: 1.3rem 1.3rem;
-        min-height: 230px; margin-bottom: .5rem; transition: border-color .2s, transform .2s;}}
-.card:hover {{border-color: {GOLD}; transform: translateY(-2px);}}
-.card .num {{font-family: 'Cormorant Garamond', Georgia, serif; color: {GOLD}; font-size: 1.9rem; line-height: 1;}}
-.card h4 {{margin: .6rem 0 .45rem 0; font-size: 1.35rem;}}
-.card p {{color: {TEXT_2}; font-size: .92rem; margin: 0;}}
+/* ---- page banner (dark) ------------------------------------------------------------- */
+.page-hero {{position: relative; overflow: hidden; border-radius: 20px; padding: 1.7rem 2rem 1.6rem 2rem;
+    margin-bottom: 1.5rem; color: {ON_DARK}; box-shadow: 0 14px 34px rgba(18,18,22,.18);
+    background:
+      radial-gradient(520px 220px at 100% 0%, rgba(212,175,55,.22), transparent 70%),
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(135deg, {ONYX_2} 0%, {ONYX} 60%, #1d1810 100%);}}
+.page-hero .row {{display: flex; align-items: center; gap: 1.1rem;}}
+.page-hero .badge {{width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; flex: none;
+    background: linear-gradient(135deg, {GOLD_LIGHT}, {GOLD} 55%, #a8841c); color: {ONYX};
+    box-shadow: 0 6px 18px rgba(212,175,55,.35);}}
+.page-hero .badge .mi {{font-size: 32px;}}
+.page-hero h1 {{font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 2.5rem !important;
+    font-weight: 700 !important; color: #fff !important; margin: 0 !important; padding: 0 !important; line-height: 1.05;}}
+.page-hero p.sub {{color: {ON_DARK_2}; margin: .95rem 0 0 0; max-width: 980px; font-size: .97rem; line-height: 1.55;}}
+.page-hero p.sub b {{color: {ON_DARK};}}
+.eyebrow {{color: {GOLD}; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 600;}}
+.stepper {{display: flex; gap: .35rem; margin-left: auto; align-self: flex-start;}}
+.stepper .st {{display: flex; align-items: center; gap: .35rem; padding: .32rem .7rem; border-radius: 999px;
+    font-size: .74rem; color: {ON_DARK_2}; border: 1px solid rgba(255,255,255,.08); white-space: nowrap;}}
+.stepper .st .mi {{font-size: 16px;}}
+.stepper .st.on {{color: {ONYX}; background: {GOLD}; border-color: {GOLD}; font-weight: 600;}}
+.stepper .st.done {{color: {GOLD_LIGHT}; border-color: rgba(212,175,55,.35);}}
+@media (max-width: 1100px) {{.stepper {{display: none;}}}}
 
-.kpi {{background: {SURFACE}; border: 1px solid {BORDER}; border-top: 2px solid {GOLD};
-       border-radius: 14px; padding: 1rem 1.2rem;}}
-.kpi .label {{color: {TEXT_2}; font-size: .74rem; text-transform: uppercase; letter-spacing: .12em;}}
-.kpi .value {{font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.2rem; font-weight: 700;
-              color: {GOLD_LIGHT}; line-height: 1.15;}}
-.kpi .sub {{color: {TEXT_2}; font-size: .8rem;}}
-.kpi.sm {{padding: .75rem .95rem;}}
-.kpi.sm .value {{font-size: 1.6rem;}}
-.kpi .sub.good {{color: #3ccf55;}} .kpi .sub.bad {{color: #ff7a7b;}}
+/* ---- home hero ------------------------------------------------------------------------ */
+.hero {{position: relative; overflow: hidden; border-radius: 26px; text-align: center;
+    padding: 3.6rem 2rem 3.1rem 2rem; margin-bottom: 1.8rem; box-shadow: 0 20px 50px rgba(18,18,22,.22);
+    background:
+      radial-gradient(600px 260px at 50% -10%, rgba(212,175,55,.30), transparent 70%),
+      radial-gradient(380px 380px at 105% 110%, rgba(212,175,55,.16), transparent 70%),
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(160deg, {ONYX_2}, {ONYX} 65%, #1d1810);}}
+.hero .logo {{width: 74px; height: 74px; border-radius: 22px; margin: 0 auto 1.1rem auto; display: grid;
+    place-items: center; color: {ONYX}; background: linear-gradient(135deg, {GOLD_LIGHT}, {GOLD} 55%, #a8841c);
+    box-shadow: 0 0 0 8px rgba(212,175,55,.10), 0 10px 30px rgba(212,175,55,.35);}}
+.hero .logo .mi {{font-size: 42px;}}
+.hero h1 {{font-family: 'Cormorant Garamond', Georgia, serif !important; font-size: 4.4rem !important; font-weight: 700 !important;
+    margin: .35rem 0 0 0 !important; line-height: 1.05; padding: 0 !important;
+    background: linear-gradient(90deg, {GOLD_LIGHT}, {GOLD} 45%, #b8901f);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;}}
 
-.verdict {{border-radius: 16px; padding: 1.2rem 1.4rem; border: 1px solid; border-left-width: 6px; margin-bottom: .8rem;}}
-.verdict .title {{font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; font-weight: 700; color: {TEXT};}}
-.verdict .conf {{color: {TEXT_2}; font-size: .95rem;}}
-.section-label {{color: {GOLD}; font-size: .74rem; text-transform: uppercase; letter-spacing: .2em;
-                 margin: .6rem 0 .5rem 0; font-weight: 600;}}
+/* ---- cards & KPIs ---------------------------------------------------------------------- */
+.card {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; padding: 1.3rem 1.35rem;
+    box-shadow: {SHADOW}; margin-bottom: .6rem;}}
+.kpi {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; padding: 1rem 1.15rem;
+    box-shadow: {SHADOW}; display: flex; gap: .9rem; align-items: flex-start; height: 100%;
+    transition: transform .15s, box-shadow .15s, border-color .15s;}}
+.kpi:hover {{transform: translateY(-2px); border-color: rgba(212,175,55,.6);}}
+.kpi .ic {{width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none;
+    background: {GOLD_TINT}; color: {GOLD_INK};}}
+.kpi .ic .mi {{font-size: 24px;}}
+.kpi .label {{color: {INK_2}; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600;}}
+.kpi .value {{font-size: 1.85rem; font-weight: 700; color: {INK}; line-height: 1.2; letter-spacing: -.01em;}}
+.kpi .sub {{color: {INK_2}; font-size: .78rem; margin-top: .1rem;}}
+.kpi.sm {{padding: .8rem .9rem; gap: .7rem;}}
+.kpi.sm .ic {{width: 36px; height: 36px; border-radius: 10px;}}
+.kpi.sm .ic .mi {{font-size: 20px;}}
+.kpi.sm .value {{font-size: 1.35rem;}}
+.kpi .sub.good {{color: #006c10; font-weight: 600;}} .kpi .sub.bad {{color: #b3261e; font-weight: 600;}}
 
-div[data-testid="stMetric"] {{background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 14px; padding: .8rem 1rem;}}
-div[data-testid="stMetricValue"] {{color: {GOLD_LIGHT};}}
-div[data-testid="stTabs"] button[aria-selected="true"] p {{color: {GOLD};}}
-div[data-testid="stForm"], div[data-testid="stExpander"] {{border-color: {BORDER}; background: {SURFACE};}}
-.stButton > button {{border: 1px solid rgba(212,175,55,.45); background: {SURFACE}; color: {TEXT};}}
-.stButton > button:hover {{border-color: {GOLD}; color: {GOLD};}}
-.stButton > button[kind="primary"] {{background: linear-gradient(90deg, #b8901f, {GOLD}); color: #121214;
-                                     border: none; font-weight: 600;}}
-a[data-testid="stPageLink-NavLink"] p {{color: {GOLD} !important;}}
+.verdict {{background: {CARD}; border: 1px solid {LINE}; border-left: 6px solid; border-radius: 16px;
+    padding: 1.1rem 1.3rem; box-shadow: {SHADOW}; display: flex; gap: 1rem; align-items: center; height: 100%;}}
+.verdict .vi {{width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff;}}
+.verdict .vi .mi {{font-size: 32px; font-variation-settings: 'FILL' 1;}}
+.verdict .cap {{color: {INK_2}; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600;}}
+.verdict .title {{font-size: 1.75rem; font-weight: 700; color: {INK}; line-height: 1.15;}}
+.verdict .conf {{color: {INK_2}; font-size: .88rem;}}
+.section-label {{display: flex; align-items: center; gap: .45rem; color: {GOLD_INK}; font-size: .74rem;
+    text-transform: uppercase; letter-spacing: .18em; margin: .5rem 0 .6rem 0; font-weight: 700;}}
+.section-label .mi {{font-size: 18px;}}
+.section-label:after {{content: ""; flex: 1; height: 1px; background: {LINE}; margin-left: .4rem;}}
+
+/* ---- Streamlit widgets ------------------------------------------------------------------ */
+[data-testid="stPlotlyChart"] {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px;
+    padding: .55rem .75rem .35rem .75rem; box-shadow: {SHADOW};}}
+[data-testid="stDataFrame"] {{border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; box-shadow: {SHADOW};}}
+div[data-testid="stMetric"] {{background: {CARD}; border: 1px solid {LINE}; border-radius: 14px; padding: .8rem 1rem;
+    box-shadow: {SHADOW};}}
+[data-testid="stTab"] p {{font-weight: 500; color: {INK_2};}}
+[data-testid="stTab"][aria-selected="true"] p {{color: {INK}; font-weight: 600;}}
+[data-testid="stTab"] .react-aria-SelectionIndicator {{background: {GOLD} !important; height: 3px;}}
+[data-testid="stTab"][aria-selected="true"] [data-testid="stIconMaterial"] {{color: {GOLD_INK};}}
+div[data-testid="stForm"] {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; box-shadow: {SHADOW};}}
+div[data-testid="stExpander"] details {{background: {CARD}; border-color: {LINE}; border-radius: 14px;}}
+
+.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {{
+    background: {CARD}; color: {INK}; border: 1px solid {LINE}; border-radius: 12px; font-weight: 500;
+    box-shadow: 0 1px 2px rgba(18,18,22,.05); transition: all .15s;}}
+.stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {{
+    border-color: {GOLD}; color: {GOLD_INK}; background: {GOLD_TINT};}}
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primaryFormSubmit"] {{
+    background: linear-gradient(135deg, {ONYX_2}, {ONYX}); color: {GOLD_LIGHT}; border: 1px solid rgba(212,175,55,.55);
+    font-weight: 600; box-shadow: 0 6px 18px rgba(18,18,22,.22);}}
+.stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primaryFormSubmit"]:hover {{
+    color: #fff; border-color: {GOLD}; box-shadow: 0 8px 26px rgba(212,175,55,.30); background: linear-gradient(135deg, #26262d, {ONYX});}}
+.stButton > button:disabled {{opacity: .45;}}
 </style>
 """
 
@@ -124,28 +200,46 @@ def page_setup(title: str = "", icon: str = ""):
     st.markdown(CSS, unsafe_allow_html=True)
 
 
-def page_header(eyebrow: str, title: str, subtitle: str = ""):
-    st.markdown(f'<div class="page-head"><div class="eyebrow">{eyebrow}</div><h1>{title}</h1>'
-                f'<p>{subtitle}</p></div>', unsafe_allow_html=True)
+def mi(name: str, size: int | None = None) -> str:
+    """Inline Material Symbols icon for custom HTML."""
+    style = f' style="font-size:{size}px"' if size else ""
+    return f'<span class="mi"{style}>{name}</span>'
 
 
-def kpi(label: str, value: str, sub: str = "", small: bool = False, tone: str = ""):
-    st.markdown(f'<div class="kpi{" sm" if small else ""}"><div class="label">{label}</div>'
-                f'<div class="value">{value}</div><div class="sub {tone}">{sub}</div></div>',
-                unsafe_allow_html=True)
+def page_header(current: str, title: str, subtitle: str = ""):
+    """Dark banner: icon badge, step eyebrow, title, the 4-step flow and a one-paragraph brief."""
+    steps = FLOW[1:]
+    idx = [p for p, _, _ in steps].index(current)
+    eyebrow = f"Step {idx + 1} of {len(steps)} · {STEP_ROLE[current]}"
+    pills = "".join(
+        f'<div class="st {"on" if i == idx else "done" if i < idx else ""}">{mi(icon)}{label}</div>'
+        for i, (_, label, icon) in enumerate(steps))
+    st.markdown(
+        f'<div class="page-hero"><div class="row"><div class="badge">{mi(FLOW_ICON[current])}</div>'
+        f'<div><div class="eyebrow">{eyebrow}</div><h1>{title}</h1></div>'
+        f'<div class="stepper">{pills}</div></div><p class="sub">{subtitle}</p></div>',
+        unsafe_allow_html=True)
 
 
-def card(num: str, title: str, text: str):
-    st.markdown(f'<div class="card"><div class="num">{num}</div><h4>{title}</h4><p>{text}</p></div>',
+def section(label: str, icon: str = ""):
+    st.markdown(f'<div class="section-label">{mi(icon) if icon else ""}{label}</div>', unsafe_allow_html=True)
+
+
+def kpi(label: str, value: str, sub: str = "", small: bool = False, tone: str = "", icon: str = ""):
+    ic = f'<div class="ic">{mi(icon)}</div>' if icon else ""
+    st.markdown(f'<div class="kpi{" sm" if small else ""}">{ic}<div><div class="label">{label}</div>'
+                f'<div class="value">{value}</div><div class="sub {tone}">{sub}</div></div></div>',
                 unsafe_allow_html=True)
 
 
 def verdict(label: str, confidence: float):
     conf = ">99.9%" if confidence > 0.999 else f"{confidence:.1%}"
     st.markdown(
-        f'<div class="verdict" style="background:{STATUS_TINT[label]};border-color:{STATUS[label]}">'
+        f'<div class="verdict" style="border-left-color:{STATUS[label]};background:linear-gradient(90deg,'
+        f'{STATUS_TINT[label]},{CARD} 70%)"><div class="vi" style="background:{STATUS[label]}">'
+        f'{mi(STATUS_ICON[label])}</div><div><div class="cap">Model decision</div>'
         f'<div class="title">{STATUS_LABEL[label]}</div>'
-        f'<div class="conf">Model confidence <b>{conf}</b></div></div>', unsafe_allow_html=True)
+        f'<div class="conf">Confidence <b>{conf}</b></div></div></div>', unsafe_allow_html=True)
 
 
 @st.cache_data(show_spinner="Loading data ...")
@@ -168,27 +262,48 @@ def inr(x) -> str:
 
 
 # ---- Navigation: one order for the whole app ------------------------------------------
-# (path relative to Home.py, label, icon) in the user's hierarchy
+# (path relative to Home.py, label, Material Symbols icon name) in the user's hierarchy
 FLOW = [
-    ("views/home.py", "Home", "🏠"),
-    ("views/prediction.py", "EMI Prediction", "🔮"),
-    ("views/explorer.py", "Data Explorer", "📊"),
-    ("views/performance.py", "Model Performance", "📈"),
-    ("views/data_management.py", "Data Management", "🗂️"),
+    ("views/home.py", "Home", "home"),
+    ("views/prediction.py", "EMI Prediction", "online_prediction"),
+    ("views/explorer.py", "Data Explorer", "query_stats"),
+    ("views/performance.py", "Model Performance", "model_training"),
+    ("views/data_management.py", "Data Management", "database"),
 ]
+FLOW_ICON = {p: i for p, _, i in FLOW}
+STEP_ROLE = {"views/prediction.py": "Main feature", "views/explorer.py": "Analyse",
+             "views/performance.py": "Behind the predictions", "views/data_management.py": "Admin"}
+
+
+def icon(path: str) -> str:
+    """Streamlit icon string (`:material/...:`) for a page in FLOW."""
+    return f":material/{FLOW_ICON[path]}:"
+
 
 NAV_CSS = f"""
 <style>
-.st-key-pagenav {{border-top: 1px solid {BORDER}; margin-top: 2.2rem; padding-top: 1.1rem;}}
-.st-key-pagenav .stButton > button {{height: 3.1rem;}}
+.st-key-pagenav {{border-top: 1px solid {LINE}; margin-top: 2.2rem; padding-top: 1.2rem;}}
+.st-key-pagenav .stButton > button {{height: 3.2rem;}}
 .st-key-pagenav .stButton > button p {{font-size: 1rem;}}
-.st-key-home_main .stButton > button p {{font-size: 2.1rem; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700;}}
-.st-key-home_more .stButton > button p {{font-size: 1.45rem; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600;}}
-.st-key-home_main .stButton > button {{box-shadow: 0 8px 30px rgba(212,175,55,.25);}}
-.st-key-home_main .stButton > button {{height: 7.5rem; font-size: 1.9rem; border-radius: 18px;
-    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: .02em;}}
-.st-key-home_more .stButton > button {{height: 5.2rem; font-size: 1.3rem; border-radius: 16px;
-    font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600;}}
+
+.st-key-home_main .stButton > button {{height: 7.6rem; border-radius: 22px; position: relative; overflow: hidden;
+    background: radial-gradient(500px 160px at 50% 0%, rgba(212,175,55,.28), transparent 70%),
+                linear-gradient(135deg, {ONYX_2}, {ONYX});
+    border: 1px solid rgba(212,175,55,.6); box-shadow: 0 16px 40px rgba(18,18,22,.25), 0 0 0 6px rgba(212,175,55,.08);}}
+.st-key-home_main .stButton > button:hover {{transform: translateY(-2px);
+    box-shadow: 0 20px 48px rgba(212,175,55,.28), 0 0 0 6px rgba(212,175,55,.14);}}
+.st-key-home_main .stButton > button p {{font-size: 2.2rem; font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 700; letter-spacing: .02em; color: {GOLD_LIGHT};}}
+.st-key-home_main .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.6rem; color: {GOLD}; margin-right: .7rem;}}
+
+.st-key-home_more .stButton > button {{height: 6.4rem; border-radius: 18px; background: {CARD}; border: 1px solid {LINE};
+    box-shadow: {SHADOW};}}
+.st-key-home_more .stButton > button:hover {{transform: translateY(-3px); border-color: {GOLD}; background: {CARD};
+    box-shadow: 0 14px 32px rgba(18,18,22,.10), inset 0 -3px 0 {GOLD};}}
+.st-key-home_more .stButton > button p {{font-size: 1.5rem; font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 700; color: {INK};}}
+.st-key-home_more .stButton > button [data-testid="stIconMaterial"] {{font-size: 2rem; color: {GOLD_INK};
+    background: {GOLD_TINT}; border-radius: 12px; padding: 6px; margin-right: .6rem;}}
 </style>
 """
 
@@ -201,28 +316,35 @@ def page_nav(current: str):
     next_page = FLOW[idx + 1] if idx + 1 < len(FLOW) else FLOW[0]
     with st.container(key="pagenav"):
         a, _, b = st.columns([1, 2, 1])
-        if prev_page and a.button(f"← {prev_page[2]} {prev_page[1]}", key="nav_prev", width="stretch"):
+        if prev_page and a.button(f"Back: {prev_page[1]}", icon=":material/arrow_back:", key="nav_prev",
+                                  width="stretch"):
             st.switch_page(prev_page[0])
-        label = f"Next: {next_page[2]} {next_page[1]} →" if next_page[0] != FLOW[0][0] else "🏠 Back to Home"
-        if b.button(label, key="nav_next", type="primary", width="stretch"):
+        last = next_page[0] == FLOW[0][0]
+        if b.button("Back to Home" if last else f"Next: {next_page[1]}",
+                    icon=":material/home:" if last else ":material/arrow_forward:",
+                    key="nav_next", type="primary", width="stretch"):
             st.switch_page(next_page[0])
 
 
 def how_it_works():
-    """The 'How it works' column shown on the Data Management page."""
+    """The 'How it works' column shown on the Data Management page: a vertical timeline."""
     steps = [
-        ("Clean", "404,800 raw records repaired: text-encoded numbers, 8 gender spellings, missing values and invalid credit scores."),
-        ("Explore", "Approval drivers analysed: affordability, existing loans, housing, credit and loan scenario."),
-        ("Engineer", "23 features built: debt-to-income, affordability ratio, disposable income, liquidity and a risk score."),
-        ("Train & track", "4 classifiers and 4 regressors trained and logged in MLflow; the best on validation data were registered as champion."),
-        ("Predict", "The champion XGBoost models score each applicant in about 0.14 s on the EMI Prediction page."),
-        ("Store", "Applications can be saved, edited and deleted here, or a whole CSV scored in one go."),
+        ("cleaning_services", "Clean", "404,800 raw records repaired: text-encoded numbers, 8 gender spellings, missing values and invalid credit scores."),
+        ("travel_explore", "Explore", "Approval drivers analysed: affordability, existing loans, housing, credit and loan scenario."),
+        ("construction", "Engineer", "23 features built: debt-to-income, affordability ratio, disposable income, liquidity and a risk score."),
+        ("model_training", "Train & track", "4 classifiers and 4 regressors trained and logged in MLflow; the best on validation data were registered as champion."),
+        ("bolt", "Predict", "The champion XGBoost models score each applicant in about 0.14 s on the EMI Prediction page."),
+        ("database", "Store", "Applications can be saved, edited and deleted here, or a whole CSV scored in one go."),
     ]
-    html = [f'<div class="card" style="min-height:0"><div class="eyebrow">How it works</div>']
-    for i, (h, t) in enumerate(steps, 1):
-        html.append(f'<div style="display:flex;gap:.8rem;margin-top:1rem">'
-                    f'<div style="font-family:Cormorant Garamond,Georgia,serif;color:{GOLD};font-size:1.5rem;'
-                    f'line-height:1;min-width:1.4rem">{i}</div><div><b style="color:{TEXT}">{h}</b>'
-                    f'<div style="color:{TEXT_2};font-size:.88rem">{t}</div></div></div>')
+    html = [f'<div class="card" style="background:linear-gradient(180deg,{ONYX_2},{ONYX});border-color:rgba(212,175,55,.35)">'
+            f'<div class="eyebrow" style="display:flex;gap:.4rem;align-items:center">{mi("account_tree", 18)}How it works</div>']
+    for i, (ic, h, t) in enumerate(steps):
+        line = "" if i == len(steps) - 1 else ('<div style="position:absolute;left:17px;top:38px;bottom:-14px;'
+                                               'width:2px;background:rgba(212,175,55,.25)"></div>')
+        html.append(f'<div style="position:relative;display:flex;gap:.85rem;margin-top:1.05rem">{line}'
+                    f'<div style="width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;'
+                    f'background:rgba(212,175,55,.14);color:{GOLD};border:1px solid rgba(212,175,55,.35)">{mi(ic, 20)}</div>'
+                    f'<div><b style="color:{ON_DARK}">{i + 1}. {h}</b>'
+                    f'<div style="color:{ON_DARK_2};font-size:.85rem;line-height:1.45">{t}</div></div></div>')
     html.append("</div>")
     st.markdown("".join(html), unsafe_allow_html=True)

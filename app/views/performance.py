@@ -1,13 +1,13 @@
 """Model comparison, champion selection and MLflow experiment dashboard."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, CATEGORICAL, GOLD, ROOT, TEXT_2, load_metadata, page_header, page_nav, page_setup
+from app_utils import C, CATEGORICAL, PRIMARY, ROOT, TEXT_2, kpi, load_metadata, page_header, page_nav, page_setup
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
 page_setup("Model Performance", "📈")
-page_header("Step 3 · Behind the predictions", "Model Performance",
+page_header("views/performance.py", "Model Performance",
             "How good are the predictions? Eight machine-learning models were trained and compared on the same data. "
             "This page shows their scores, why XGBoost was chosen for both the eligibility decision and the EMI amount, "
             "the most important factors, and the MLflow experiment runs.")
@@ -33,7 +33,8 @@ def table(task):
     return rows
 
 
-tab_c, tab_r, tab_m = st.tabs(["Classification", "Regression", "MLflow runs"])
+tab_c, tab_r, tab_m = st.tabs([":material/category: Classification", ":material/show_chart: Regression",
+                               ":material/science: MLflow runs"])
 
 with tab_c:
     t = table("classification")
@@ -43,14 +44,18 @@ with tab_c:
                 f"Registered as `{clf['registry_name']}` v{clf['registry_version']} with alias `champion`.")
     tm = clf["test_metrics"]
     cols = st.columns(6)
-    nice = {"accuracy": "Accuracy", "precision_macro": "Precision (macro)", "recall_macro": "Recall (macro)",
-            "f1_macro": "F1 (macro)", "f1_weighted": "F1 (weighted)", "roc_auc_ovr": "ROC-AUC (OvR)"}
-    for col, (k, lab) in zip(cols, nice.items()):
-        col.metric(f"Test {lab}", f"{tm['test_' + k]:.4f}")
+    nice = {"accuracy": ("Accuracy", "test set", "target"),
+            "precision_macro": ("Precision", "macro · test", "filter_center_focus"),
+            "recall_macro": ("Recall", "macro · test", "radar"), "f1_macro": ("F1", "macro · test", "balance"),
+            "f1_weighted": ("F1", "weighted · test", "scale"), "roc_auc_ovr": ("ROC-AUC", "one-vs-rest · test", "area_chart")}
+    for col, (k, (lab, sub, ic)) in zip(cols, nice.items()):
+        with col:
+            kpi(lab, f"{tm['test_' + k]:.4f}", sub, small=True, icon=ic)
+    st.write("")
     show = ["model", "champion", "accuracy", "precision_macro", "recall_macro", "f1_macro",
             "f1_weighted", "roc_auc_ovr", "f1_High_Risk", "train_time_sec"]
     st.dataframe(t[show].style.format(precision=4).highlight_max(
-        subset=["accuracy", "f1_macro", "roc_auc_ovr"], color="#4a3d12"), width="stretch")
+        subset=["accuracy", "f1_macro", "roc_auc_ovr"], color="#f6e7b4"), width="stretch")
     long = t.melt(id_vars="model", value_vars=["accuracy", "f1_macro", "roc_auc_ovr"])
     for m in t["model"]:
         color_for(m)
@@ -61,7 +66,7 @@ with tab_c:
     if "feature_importance_top20" in clf:
         fi = pd.Series(clf["feature_importance_top20"]).sort_values()
         fig = px.bar(fi, orientation="h", title=f"Top 20 features - {clf['champion']}",
-                     color_discrete_sequence=[GOLD])
+                     color_discrete_sequence=[PRIMARY])
         fig.update_layout(showlegend=False, height=550, xaxis_title="importance", yaxis_title="")
         st.plotly_chart(fig, width="stretch", theme=None)
     img = ROOT / "reports/figures/models/champion_classifier_confusion_test.png"
@@ -75,13 +80,16 @@ with tab_r:
                 f"(project target: RMSE < ₹2,000). Registered as `{reg['registry_name']}` "
                 f"v{reg['registry_version']} with alias `champion`.")
     tm = reg["test_metrics"]
-    c = st.columns(4)
-    c[0].metric("Test RMSE", f"₹{tm['test_rmse']:,.0f}")
-    c[1].metric("Test MAE", f"₹{tm['test_mae']:,.0f}")
-    c[2].metric("Test R²", f"{tm['test_r2']:.4f}")
-    c[3].metric("Test MAPE", f"{tm['test_mape']:.2f}%")
+    tiles = [("RMSE", f"₹{tm['test_rmse']:,.0f}", "target < ₹2,000", "straighten"),
+             ("MAE", f"₹{tm['test_mae']:,.0f}", "average error", "difference"),
+             ("R²", f"{tm['test_r2']:.4f}", "variance explained", "insights"),
+             ("MAPE", f"{tm['test_mape']:.2f}%", "average % error", "percent")]
+    for col, (lab, val, sub, ic) in zip(st.columns(4), tiles):
+        with col:
+            kpi(lab, val, sub, small=True, icon=ic)
+    st.write("")
     show = ["model", "champion", "rmse", "mae", "r2", "mape", "train_time_sec"]
-    st.dataframe(t[show].style.format(precision=3).highlight_min(subset=["rmse", "mae", "mape"], color="#4a3d12"),
+    st.dataframe(t[show].style.format(precision=3).highlight_min(subset=["rmse", "mae", "mape"], color="#f6e7b4"),
                  width="stretch")
     MODEL_COLORS.clear()
     for m in t["model"]:

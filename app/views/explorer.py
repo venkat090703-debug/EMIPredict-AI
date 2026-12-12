@@ -1,6 +1,6 @@
 """Interactive exploration of the (sampled) financial dataset."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, DIVERGING, PRIMARY, STATUS, load_sample, page_header, page_nav, page_setup
+from app_utils import C, DIVERGING, PRIMARY, STATUS, kpi, load_sample, page_header, page_nav, page_setup, section
 
 import plotly.express as px
 import streamlit as st
@@ -8,7 +8,7 @@ import streamlit as st
 from src.feature_engineering import add_features
 
 page_setup("Data Explorer", "📊")
-page_header("Step 2 · Analyse", "Data Explorer",
+page_header("views/explorer.py", "Data Explorer",
             "See what drives loan approval. Use the filters (loan type, employment, housing, salary) and every "
             "number and chart updates: approval share by scenario, financial drivers, correlations and the raw rows. "
             "Based on a 20,000-applicant sample with the same mix as the full 404,800-row dataset.")
@@ -20,6 +20,7 @@ df = add_features(load_sample())
 # densely there instead of evenly across 0-500K (where that band was cramped).
 SALARY_STOPS = [0, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 125, 150, 200, 300, 500]
 
+section("Filters", "filter_alt")
 f1, f2, f3, f4 = st.columns(4)
 scen = f1.multiselect("EMI scenario", C.CATEGORY_VALUES["emi_scenario"])
 emp = f2.multiselect("Employment type", C.CATEGORY_VALUES["employment_type"])
@@ -37,14 +38,19 @@ if d.empty:
     st.warning("No rows match these filters.")
     st.stop()
 
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Applicants", f"{len(d):,}")
-k2.metric("Eligible", f"{(d[C.CLF_TARGET] == 'Eligible').mean():.1%}")
-k3.metric("Median salary", f"₹{d['monthly_salary'].median():,.0f}")
-k4.metric("Median max EMI", f"₹{d[C.REG_TARGET].median():,.0f}")
+section("Summary of the filtered applicants", "monitoring")
+tiles = [("Applicants", f"{len(d):,}", f"{len(d) / len(df):.0%} of the sample", "groups"),
+         ("Eligible", f"{(d[C.CLF_TARGET] == 'Eligible').mean():.1%}", "share approved outright", "verified"),
+         ("Median salary", f"₹{d['monthly_salary'].median():,.0f}", "per month", "payments"),
+         ("Median max EMI", f"₹{d[C.REG_TARGET].median():,.0f}", "safe monthly EMI", "shield")]
+for col, (lab, val, sub, ic) in zip(st.columns(4), tiles):
+    with col:
+        kpi(lab, val, sub, icon=ic)
+st.write("")
 
 colors = STATUS
-tab1, tab2, tab3, tab4 = st.tabs(["Eligibility", "Financial drivers", "Correlations", "Raw data"])
+tab1, tab2, tab3, tab4 = st.tabs([":material/donut_large: Eligibility", ":material/trending_up: Financial drivers",
+                                  ":material/grid_on: Correlations", ":material/table_view: Raw data"])
 
 with tab1:
     a, b = st.columns(2)
@@ -54,6 +60,7 @@ with tab1:
                  color_discrete_map=colors, category_orders={C.CLF_TARGET: C.CLASS_ORDER},
                  title="Eligibility share by scenario", labels={"emi_scenario": "", "share": "share"})
     fig.update_layout(xaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
+    fig.update_traces(marker_line_color="white", marker_line_width=2)   # 2px surface gap between segments
     a.plotly_chart(fig, width="stretch", theme=None)
     cat = b.selectbox("Break down by", ["education", "employment_type", "company_type", "house_type",
                                         "marital_status", "existing_loans", "gender"])
@@ -61,6 +68,7 @@ with tab1:
     fig2 = px.bar(share2, x=cat, y="share", color=C.CLF_TARGET, color_discrete_map=colors,
                   category_orders={C.CLF_TARGET: C.CLASS_ORDER}, title=f"Eligibility by {cat}")
     fig2.update_layout(yaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
+    fig2.update_traces(marker_line_color="white", marker_line_width=2)
     b.plotly_chart(fig2, width="stretch", theme=None)
 
 with tab2:
@@ -100,8 +108,8 @@ with tab3:
 
 with tab4:
     st.dataframe(d[C.RAW_FEATURES + [C.CLF_TARGET, C.REG_TARGET]].head(1000), width="stretch")
-    st.download_button("Download filtered rows (CSV)",
+    st.download_button("Download filtered rows (CSV)", icon=":material/download:", data=
                        d[C.RAW_FEATURES + [C.CLF_TARGET, C.REG_TARGET]].to_csv(index=False),
-                       "emi_filtered.csv", "text/csv")
+                       file_name="emi_filtered.csv", mime="text/csv")
 
 page_nav("views/explorer.py")

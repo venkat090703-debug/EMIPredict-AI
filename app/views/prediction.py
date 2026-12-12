@@ -1,7 +1,7 @@
 """Real-time EMI eligibility + max EMI prediction - updates live as inputs change."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import (BG, C, GOLD, NEUTRAL, PRIMARY, STATUS, STATUS_LABEL, TEXT_2, inr, kpi, models_available,
-                       page_header, page_nav, page_setup, verdict)
+from app_utils import (CARD, C, INK, NEUTRAL, PRIMARY, STATUS, STATUS_LABEL, TEXT_2, inr, kpi, models_available,
+                       page_header, page_nav, page_setup, section, verdict)
 
 import numpy as np
 import pandas as pd
@@ -9,7 +9,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 page_setup()
-page_header("Step 1 · Main feature", "Predict your EMI",
+page_header("views/prediction.py", "Predict your EMI",
             "Fill in your details on the left: income, household, monthly expenses, credit and the loan you want. "
             "Your eligibility, the maximum EMI you can safely afford and a recommendation appear on the right "
             "<b>instantly</b>, with no submit button. Not sure where to start? Load a sample applicant.")
@@ -31,39 +31,41 @@ BASE = dict(age=35, gender="Male", marital_status="Married", education="Graduate
             existing_loans="No", current_emi_amount=0, credit_score=720, bank_balance=200000,
             emergency_fund=80000, emi_scenario="Home Appliances EMI", requested_amount=150000,
             requested_tenure=24, rate=12.0)
-PRESETS = {
-    "🟢 Stable professional": dict(BASE, age=38, education="Professional", monthly_salary=120000,
+PRESETS = {   # button label -> (Material icon, values)
+    "Stable professional": (":material/workspace_premium:", dict(BASE, age=38, education="Professional", monthly_salary=120000,
                                    employment_type="Government", years_of_employment=12.0, company_type="MNC",
                                    credit_score=790, bank_balance=650000, emergency_fund=300000,
-                                   emi_scenario="Vehicle EMI", requested_amount=600000, requested_tenure=48),
-    "🟠 Stretched renter": dict(BASE, monthly_salary=55000, house_type="Rented", monthly_rent=15000,
+                                   emi_scenario="Vehicle EMI", requested_amount=600000, requested_tenure=48)),
+    "Stretched renter": (":material/apartment:", dict(BASE, monthly_salary=55000, house_type="Rented", monthly_rent=15000,
                                existing_loans="Yes", current_emi_amount=6000, groceries_utilities=14000,
                                credit_score=690, bank_balance=120000, emergency_fund=30000,
-                               emi_scenario="Personal Loan EMI", requested_amount=300000, requested_tenure=36),
-    "🔴 Over-leveraged": dict(BASE, monthly_salary=32000, house_type="Rented", monthly_rent=10000,
+                               emi_scenario="Personal Loan EMI", requested_amount=300000, requested_tenure=36)),
+    "Over-leveraged": (":material/trending_down:", dict(BASE, monthly_salary=32000, house_type="Rented", monthly_rent=10000,
                              existing_loans="Yes", current_emi_amount=8000, family_size=5, dependents=3,
                              school_fees=6000, credit_score=620, bank_balance=40000, emergency_fund=10000,
-                             emi_scenario="Vehicle EMI", requested_amount=900000, requested_tenure=36),
+                             emi_scenario="Vehicle EMI", requested_amount=900000, requested_tenure=36)),
 }
 for k, v in BASE.items():
     st.session_state.setdefault(k, v)
 
-st.markdown('<div class="section-label">Try a sample applicant</div>', unsafe_allow_html=True)
+section("Try a sample applicant", "group")
 pc = st.columns(len(PRESETS) + 1)
 def _apply(values: dict):
     st.session_state.update(values)
 
 
-for col, (name, values) in zip(pc, PRESETS.items()):
-    col.button(name, width="stretch", on_click=_apply, args=(values,))
-pc[-1].button("↺ Reset", width="stretch", on_click=_apply, args=(BASE,))
+for col, (name, (ic, values)) in zip(pc, PRESETS.items()):
+    col.button(name, icon=ic, width="stretch", on_click=_apply, args=(values,))
+pc[-1].button("Reset", icon=":material/restart_alt:", width="stretch", on_click=_apply, args=(BASE,))
 
 left, right = st.columns([1, 1.3], gap="large")
 
 # ---- inputs ----------------------------------------------------------------------
 with left:
-    st.markdown('<div class="section-label">① Your details</div>', unsafe_allow_html=True)
-    t1, t2, t3, t4, t5 = st.tabs(["👤 Personal", "🏠 Household", "🧾 Expenses", "💳 Credit", "🎯 Loan"])
+    section("① Your details", "edit_note")
+    t1, t2, t3, t4, t5 = st.tabs([":material/person: Personal", ":material/home: Household",
+                                  ":material/receipt_long: Expenses", ":material/credit_card: Credit",
+                                  ":material/flag: Loan"])
     with t1:
         a, b = st.columns(2)
         a.number_input("Age", 18, 75, key="age")
@@ -140,9 +142,9 @@ req_emi = emi_for(s["requested_amount"], int(s["requested_tenure"]), rate)
 affordable = max_loan_for(max_emi, int(s["requested_tenure"]), rate)
 
 with right:
-    st.markdown('<div class="section-label">② Your result</div>', unsafe_allow_html=True)
+    section("② Your result", "insights")
     for msg in issues:
-        st.warning(msg, icon="⚠️")
+        st.warning(msg, icon=":material/warning:")
     top_l, top_r = st.columns([1.15, 1])
     with top_l:
         verdict(label, res["confidence"])
@@ -150,26 +152,27 @@ with right:
         risk = snap["risk_score"] or 0
         g = go.Figure(go.Indicator(
             mode="gauge+number", value=risk * 100, number=dict(suffix=" / 100", font_size=26),
-            title=dict(text="Composite risk score", font_size=14),
-            gauge=dict(axis=dict(range=[0, 100], tickcolor=TEXT_2), bar=dict(color=GOLD, thickness=0.28),
+            title=dict(text="Composite risk score", font_size=14, font_color=TEXT_2),
+            gauge=dict(axis=dict(range=[0, 100], tickcolor=TEXT_2), bar=dict(color=INK, thickness=0.28),
                        bgcolor="rgba(0,0,0,0)", borderwidth=0,
-                       steps=[dict(range=[0, 35], color="rgba(10,172,35,.28)"), dict(range=[35, 55], color="rgba(241,138,89,.30)"),
-                              dict(range=[55, 100], color="rgba(220,60,61,.30)")])))
-        g.update_layout(height=200, margin=dict(l=35, r=35, t=40, b=5))
+                       steps=[dict(range=[0, 35], color="rgba(10,172,35,.22)"), dict(range=[35, 55], color="rgba(241,138,89,.26)"),
+                              dict(range=[55, 100], color="rgba(220,60,61,.22)")])))
+        g.update_layout(height=215, margin=dict(l=30, r=30, t=45, b=12))
         st.plotly_chart(g, width="stretch", theme=None)
     diff = max_emi - req_emi
     k1, k2, k3 = st.columns(3)
     with k1:
-        kpi("Max safe EMI", inr(max_emi), "predicted by the regressor", small=True)
+        kpi("Max safe EMI", inr(max_emi), "AI estimate (regressor)", small=True, icon="shield")
     with k2:
-        kpi("Requested EMI", inr(req_emi), f"{s['rate']:.1f}% p.a. · {s['requested_tenure']} months", small=True)
+        kpi("Requested EMI", inr(req_emi), f"{s['rate']:.1f}% p.a. · {s['requested_tenure']} months", small=True, icon="request_quote")
     with k3:
         kpi("Headroom" if diff >= 0 else "Over the limit", inr(abs(diff)),
             "▲ fits within safe EMI" if diff >= 0 else "▼ exceeds safe EMI", small=True,
-            tone="good" if diff >= 0 else "bad")
+            tone="good" if diff >= 0 else "bad", icon="savings" if diff >= 0 else "money_off")
     st.write("")
 
-    tab_a, tab_b, tab_c = st.tabs(["📋 Decision", "💰 Monthly budget", "🧪 What-if tenure"])
+    tab_a, tab_b, tab_c = st.tabs([":material/gavel: Decision", ":material/account_balance_wallet: Monthly budget",
+                                   ":material/tune: What-if tenure"])
     with tab_a:
         probs = {c: res[f"prob_{c}"] for c in C.CLASS_ORDER}
         fig = go.Figure(go.Bar(
@@ -177,7 +180,7 @@ with right:
             marker=dict(color=[STATUS[c] for c in probs], cornerradius=4),
             text=[f"{v:.1%}" for v in probs.values()], textposition="outside",
             hovertemplate="%{y}: %{x:.1%}<extra></extra>"))
-        fig.update_layout(title="Class probabilities", xaxis=dict(tickformat=".0%", range=[0, 1.12]),
+        fig.update_layout(title="Class probabilities", xaxis=dict(tickformat=".0%", range=[0, 1.2]),
                           height=200, yaxis=dict(autorange="reversed"), margin=dict(t=40))
         st.plotly_chart(fig, width="stretch", theme=None)
         st.markdown("**Recommendation**")
@@ -191,13 +194,13 @@ with right:
             st.error(f"Not recommended as requested. About **{inr(affordable)}** over {s['requested_tenure']} "
                      f"months would fit the safe EMI of {inr(max_emi)}.")
         ef = snap["emergency_fund_months"]
-        tiles = [("Disposable income", inr(snap["disposable_income"]), "after expenses & EMIs"),
-                 ("Debt-to-income", f"{snap['debt_to_income']:.0%}", "existing EMI / salary"),
-                 ("Expense ratio", f"{snap['expense_to_income']:.0%}", "expenses / salary"),
-                 ("Emergency cover", f"{ef:.1f} mo" if ef else "-", "months of obligations")]
-        for col, (lab, val, sub) in zip(st.columns(4), tiles):
+        tiles = [("Disposable income", inr(snap["disposable_income"]), "after expenses & EMIs", "wallet"),
+                 ("Debt-to-income", f"{snap['debt_to_income']:.0%}", "existing EMI / salary", "balance"),
+                 ("Expense ratio", f"{snap['expense_to_income']:.0%}", "expenses / salary", "pie_chart"),
+                 ("Emergency cover", f"{ef:.1f} mo" if ef else "-", "months of obligations", "health_and_safety")]
+        for col, (lab, val, sub, ic) in zip(st.columns(4), tiles):
             with col:
-                kpi(lab, val, sub, small=True)
+                kpi(lab, val, sub, small=True, icon=ic)
 
     with tab_b:
         exp_total = snap["total_monthly_expenses"]
@@ -211,7 +214,7 @@ with right:
             textposition="outside",
             increasing=dict(marker=dict(color=PRIMARY)), decreasing=dict(marker=dict(color=NEUTRAL)),
             totals=dict(marker=dict(color=STATUS["Eligible"] if surplus >= 0 else STATUS["Not_Eligible"])),
-            connector=dict(line=dict(color="#3a3a40")),
+            connector=dict(line=dict(color="#c2c2c2")),
             hovertemplate="%{x}: %{text}<extra></extra>"))
         fig.update_layout(title="Where the monthly salary goes (if the loan is approved)", height=380,
                           yaxis_tickprefix="₹", yaxis_tickformat=",.0f", showlegend=False)
@@ -233,7 +236,7 @@ with right:
         fig.add_trace(go.Scatter(x=grid, y=emis, name="EMI of requested loan", mode="lines+markers",
                                  line=dict(color=TEXT_2, width=2),
                                  marker=dict(size=11, color=[STATUS[c] for c in out["predicted_eligibility"]],
-                                             line=dict(color=BG, width=2)),
+                                             line=dict(color=CARD, width=2)),
                                  customdata=out["predicted_eligibility"].str.replace("_", " "),
                                  hovertemplate="%{x} months · EMI ₹%{y:,.0f}<br>Model says: %{customdata}<extra></extra>"))
         fig.update_layout(title="How tenure changes the EMI and the model's verdict", height=380,
@@ -248,10 +251,10 @@ with right:
             st.info("No tenure in the usual range makes this request Eligible; reduce the amount instead "
                     f"(about {inr(affordable)} fits at {s['requested_tenure']} months).")
 
-    if st.button("💾 Save this application to the database", width="stretch"):
+    if st.button("Save this application to the database", icon=":material/save:", width="stretch"):
         db.init_db()
         new_id = db.create({**record.iloc[0].to_dict(), C.CLF_TARGET: label, C.REG_TARGET: round(max_emi, 2)},
                            source="prediction")
-        st.toast(f"Saved as record #{new_id}", icon="✅")
+        st.toast(f"Saved as record #{new_id}", icon=":material/check_circle:")
 
 page_nav("views/prediction.py")
