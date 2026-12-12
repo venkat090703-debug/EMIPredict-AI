@@ -38,6 +38,11 @@ GOLD_LIGHT = "#f1d47a"
 GOLD_MARK = "#b8901f"   # chart marks on white
 GOLD_INK = "#8a6d1d"    # gold text on white (4.9:1)
 GOLD_TINT = "#faf3dc"
+# ---- gradients (same palette, blended) ----
+G_LIGHT = "linear-gradient(160deg, #ffffff 0%, #fbf8f0 60%, #f5eedb 100%)"            # white -> ivory -> pale gold
+G_DARK = "linear-gradient(160deg, #1f1f26 0%, #16161b 55%, #1c1912 100%)"             # onyx -> warm onyx
+G_GOLD = "linear-gradient(135deg, #f7e19a 0%, #d4af37 50%, #a8841c 100%)"             # light gold -> deep gold
+G_GOLD_SOFT = "linear-gradient(135deg, #fbf1cf, #f1dc93)"
 
 TEXT, TEXT_2 = INK, INK_2   # names kept for the pages
 SURFACE = CARD
@@ -56,7 +61,7 @@ DIVERGING = [[0, "#257de0"], [0.5, "#efefef"], [1, GOLD_MARK]]   # blue <- neutr
 # ---- Plotly template ---------------------------------------------------------------
 _tpl = go.layout.Template(pio.templates["plotly_white"])
 _tpl.layout.update(
-    paper_bgcolor=CARD, plot_bgcolor=CARD,
+    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",   # the card behind carries the gradient
     font=dict(family="Inter, Segoe UI, sans-serif", color=INK, size=13),
     title=dict(font=dict(size=16, color=INK, family="Inter, Segoe UI, sans-serif", weight=600),
                x=0, xanchor="left", y=0.97, yref="container", yanchor="top"),
@@ -77,7 +82,9 @@ CSS = f"""
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block');
 html, body, [class*="css"] {{font-family: 'Inter', 'Segoe UI', sans-serif;}}
-.stApp {{background: radial-gradient(1100px 480px at 90% -8%, rgba(212,175,55,.09), transparent 60%), {BG};}}
+.stApp {{background: radial-gradient(1100px 520px at 92% -6%, rgba(212,175,55,.14), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(212,175,55,.08), transparent 60%),
+    linear-gradient(180deg, #0c0c0f 0%, #131218 45%, #17140e 100%) fixed;}}
 .block-container {{padding-top: 4.6rem; max-width: 1380px;}}
 h1, h2, h3, h4 {{color: {ON_DARK};}}
 .mi {{font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; line-height: 1;
@@ -142,14 +149,14 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;}}
 
 /* ---- cards & KPIs ---------------------------------------------------------------------- */
-.card {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; padding: 1.3rem 1.35rem;
+.card {{background: {G_LIGHT}; border: 1px solid {LINE}; border-radius: 16px; padding: 1.3rem 1.35rem;
     box-shadow: {SHADOW}; margin-bottom: .6rem;}}
-.kpi {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px; padding: 1rem 1.15rem;
+.kpi {{background: {G_LIGHT}; border: 1px solid {LINE}; border-radius: 16px; padding: 1rem 1.15rem;
     box-shadow: {SHADOW}; display: flex; gap: .9rem; align-items: flex-start; height: 100%;
     transition: transform .15s, box-shadow .15s, border-color .15s;}}
 .kpi:hover {{transform: translateY(-2px); border-color: rgba(212,175,55,.6);}}
 .kpi .ic {{width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none;
-    background: {GOLD_TINT}; color: {GOLD_INK};}}
+    background: {G_GOLD}; color: {ONYX}; box-shadow: 0 4px 12px rgba(184,144,31,.30);}}
 .kpi .ic .mi {{font-size: 24px;}}
 .kpi .label {{color: {INK_2}; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600;}}
 .kpi .value {{font-size: 1.85rem; font-weight: 700; color: {INK}; line-height: 1.2; letter-spacing: -.01em;}}
@@ -160,7 +167,7 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 .kpi.sm .value {{font-size: 1.35rem;}}
 .kpi .sub.good {{color: #006c10; font-weight: 600;}} .kpi .sub.bad {{color: #b3261e; font-weight: 600;}}
 
-.verdict {{background: {CARD}; border: 1px solid {LINE}; border-left: 6px solid; border-radius: 16px;
+.verdict {{background: {G_LIGHT}; border: 1px solid {LINE}; border-left: 6px solid; border-radius: 16px;
     padding: 1.1rem 1.3rem; box-shadow: {SHADOW}; display: flex; gap: 1rem; align-items: center; height: 100%;}}
 .verdict .vi {{width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff;}}
 .verdict .vi .mi {{font-size: 32px; font-variation-settings: 'FILL' 1;}}
@@ -170,28 +177,32 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 .section-label {{display: flex; align-items: center; gap: .45rem; color: {GOLD}; font-size: .74rem;
     text-transform: uppercase; letter-spacing: .18em; margin: .5rem 0 .6rem 0; font-weight: 700;}}
 .section-label .mi {{font-size: 18px;}}
-.section-label:after {{content: ""; flex: 1; height: 1px; background: {D_LINE}; margin-left: .4rem;}}
+.section-label:after {{content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(212,175,55,.6), transparent); margin-left: .4rem;}}
 
 /* ---- Streamlit widgets ------------------------------------------------------------------ */
-[data-testid="stPlotlyChart"] {{background: {CARD}; border: 1px solid {LINE}; border-radius: 16px;
+[data-testid="stPlotlyChart"] {{background: {G_LIGHT}; border: 1px solid {LINE}; border-radius: 16px;
     padding: .55rem .75rem .35rem .75rem; box-shadow: {SHADOW};}}
+div[data-baseweb="select"] > div, div[data-baseweb="input"], div[data-baseweb="input"] input,
+div[data-baseweb="base-input"], [data-testid="stFileUploaderDropzone"] {{
+    background: linear-gradient(160deg, #22222a, #18181d 70%, #1d1a14) !important;}}
 [data-testid="stDataFrame"] {{border: 1px solid {D_LINE}; border-radius: 12px; overflow: hidden; box-shadow: {SHADOW};}}
 div[data-testid="stMetric"] {{background: {D_SURF}; border: 1px solid {D_LINE}; border-radius: 14px; padding: .8rem 1rem;
     box-shadow: {SHADOW};}}
 [data-testid="stTab"] p {{font-weight: 500; color: {ON_DARK_2};}}
 [data-testid="stTab"][aria-selected="true"] p {{color: {ON_DARK}; font-weight: 600;}}
-[data-testid="stTab"] .react-aria-SelectionIndicator {{background: {GOLD} !important; height: 3px;}}
+[data-testid="stTab"] .react-aria-SelectionIndicator {{background: {G_GOLD} !important; height: 3px;}}
 [data-testid="stTab"][aria-selected="true"] [data-testid="stIconMaterial"] {{color: {GOLD};}}
-div[data-testid="stForm"] {{background: {D_SURF}; border: 1px solid {D_LINE}; border-radius: 16px; box-shadow: {SHADOW};}}
-div[data-testid="stExpander"] details {{background: {D_SURF}; border-color: {D_LINE}; border-radius: 14px;}}
+div[data-testid="stForm"] {{background: {G_DARK}; border: 1px solid {D_LINE}; border-radius: 16px; box-shadow: {SHADOW};}}
+div[data-testid="stExpander"] details {{background: {G_DARK}; border-color: {D_LINE}; border-radius: 14px;}}
 
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {{
-    background: {D_SURF}; color: {ON_DARK}; border: 1px solid #3a362e; border-radius: 12px; font-weight: 500;
+    background: {G_DARK}; color: {ON_DARK}; border: 1px solid #3a362e; border-radius: 12px; font-weight: 500;
     box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: all .15s;}}
 .stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {{
-    border-color: {GOLD}; color: {GOLD_LIGHT}; background: rgba(212,175,55,.08);}}
+    border-color: {GOLD}; color: {GOLD_LIGHT};
+    background: linear-gradient(160deg, #2a2620, #1b1915 60%, #2a2416);}}
 .stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primaryFormSubmit"] {{
-    background: linear-gradient(135deg, {GOLD_LIGHT}, {GOLD} 55%, #b8901f); color: {ONYX}; border: none;
+    background: {G_GOLD}; color: {ONYX}; border: none;
     font-weight: 700; box-shadow: 0 6px 20px rgba(212,175,55,.22);}}
 .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primaryFormSubmit"]:hover {{
     color: {ONYX}; box-shadow: 0 8px 28px rgba(212,175,55,.38); background: linear-gradient(135deg, #f7e19a, {GOLD_LIGHT} 45%, {GOLD});}}
@@ -241,7 +252,7 @@ def verdict(label: str, confidence: float):
     conf = ">99.9%" if confidence > 0.999 else f"{confidence:.1%}"
     st.markdown(
         f'<div class="verdict" style="border-left-color:{STATUS[label]};background:linear-gradient(90deg,'
-        f'{STATUS_TINT[label]},transparent 70%),{CARD}"><div class="vi" style="background:{STATUS[label]}">'
+        f'{STATUS_TINT[label]},transparent 70%),{G_LIGHT}"><div class="vi" style="background:{STATUS[label]}">'
         f'{mi(STATUS_ICON[label])}</div><div><div class="cap">Model decision</div>'
         f'<div class="title">{STATUS_LABEL[label]}</div>'
         f'<div class="conf">Confidence <b>{conf}</b></div></div></div>', unsafe_allow_html=True)
@@ -301,14 +312,13 @@ NAV_CSS = f"""
     font-weight: 700; letter-spacing: .02em; color: {ONYX};}}
 .st-key-home_main .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.6rem; color: {ONYX}; margin-right: .7rem;}}
 
-.st-key-home_more .stButton > button {{height: 6.4rem; border-radius: 18px; background: {CARD}; border: 1px solid {LINE};
+.st-key-home_more .stButton > button {{height: 6.4rem; border-radius: 18px; background: {G_LIGHT}; border: 1px solid {LINE};
     box-shadow: {SHADOW};}}
-.st-key-home_more .stButton > button:hover {{transform: translateY(-3px); border-color: {GOLD}; background: {CARD};
+.st-key-home_more .stButton > button:hover {{transform: translateY(-3px); border-color: {GOLD}; background: {G_LIGHT};
     box-shadow: 0 14px 32px rgba(18,18,22,.10), inset 0 -3px 0 {GOLD};}}
 .st-key-home_more .stButton > button p {{font-size: 1.5rem; font-family: 'Cormorant Garamond', Georgia, serif;
     font-weight: 700; color: {INK};}}
-.st-key-home_more .stButton > button [data-testid="stIconMaterial"] {{font-size: 2rem; color: {GOLD_INK};
-    background: {GOLD_TINT}; border-radius: 12px; padding: 6px; margin-right: .6rem;}}
+.st-key-home_more .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.1rem; color: {GOLD_MARK}; margin-right: .6rem;}}
 </style>
 """
 
