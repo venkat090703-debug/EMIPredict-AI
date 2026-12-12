@@ -39,7 +39,7 @@ PRESETS = {   # button label -> (Material icon, values)
     "Stretched renter": (":material/apartment:", dict(BASE, monthly_salary=55000, house_type="Rented", monthly_rent=15000,
                                existing_loans="Yes", current_emi_amount=6000, groceries_utilities=14000,
                                credit_score=690, bank_balance=120000, emergency_fund=30000,
-                               emi_scenario="Personal Loan EMI", requested_amount=300000, requested_tenure=36)),
+                               emi_scenario="Personal Loan EMI", requested_amount=100000, requested_tenure=36)),
     "Over-leveraged": (":material/trending_down:", dict(BASE, monthly_salary=32000, house_type="Rented", monthly_rent=10000,
                              existing_loans="Yes", current_emi_amount=8000, family_size=5, dependents=3,
                              school_fees=6000, credit_score=620, bank_balance=40000, emergency_fund=10000,

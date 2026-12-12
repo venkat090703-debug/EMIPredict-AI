@@ -91,7 +91,7 @@ with main:
             st.info("No record with that ID.")
         else:
             with st.form("update_form"):
-                changes = record_form("u", current)
+                changes = record_form(f"u{int(rid)}", current)   # key per record: fields reload when the ID changes
                 if st.form_submit_button("Save changes", icon=":material/save:", type="primary"):
                     st.success("Updated." if db.update(int(rid), changes) else "Nothing changed.")
 
