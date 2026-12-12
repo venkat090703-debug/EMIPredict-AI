@@ -1,6 +1,6 @@
 """Interactive exploration of the (sampled) financial dataset."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, DIVERGING, PRIMARY, STATUS, kpi, load_sample, page_header, page_nav, page_setup, section
+from app_utils import chart, C, DIVERGING, PRIMARY, STATUS, kpi, load_sample, page_header, page_nav, page_setup, section
 
 import plotly.express as px
 import streamlit as st
@@ -61,7 +61,7 @@ with tab1:
                  title="Eligibility share by scenario", labels={"emi_scenario": "", "share": "share"})
     fig.update_layout(xaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
     fig.update_traces(marker_line_color="white", marker_line_width=2)   # 2px surface gap between segments
-    a.plotly_chart(fig, width="stretch", theme=None)
+    chart(fig, a)
     cat = b.selectbox("Break down by", ["education", "employment_type", "company_type", "house_type",
                                         "marital_status", "existing_loans", "gender"])
     share2 = d.groupby(cat)[C.CLF_TARGET].value_counts(normalize=True).rename("share").reset_index()
@@ -69,7 +69,7 @@ with tab1:
                   category_orders={C.CLF_TARGET: C.CLASS_ORDER}, title=f"Eligibility by {cat}")
     fig2.update_layout(yaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
     fig2.update_traces(marker_line_color="white", marker_line_width=2)
-    b.plotly_chart(fig2, width="stretch", theme=None)
+    chart(fig2, b)
 
 with tab2:
     num_cols = ["monthly_salary", "credit_score", "disposable_income", "debt_to_income",
@@ -82,7 +82,7 @@ with tab2:
                  color_discrete_map=colors, category_orders={C.CLF_TARGET: C.CLASS_ORDER},
                  title=f"{x} by eligibility (1st-99th pct)", points=False)
     fig.update_layout(showlegend=False)
-    a.plotly_chart(fig, width="stretch", theme=None)
+    chart(fig, a)
     pts = d.sample(min(4000, len(d)), random_state=0)
     fig = px.scatter(pts, x="disposable_income", y=C.REG_TARGET, color=C.CLF_TARGET,
                      color_discrete_map=colors, opacity=0.5,
@@ -90,10 +90,10 @@ with tab2:
                      title="Disposable income vs max monthly EMI",
                      hover_data=["monthly_salary", "credit_score", "emi_scenario"])
     fig.update_traces(marker_size=5)
-    b.plotly_chart(fig, width="stretch", theme=None)
+    chart(fig, b)
     fig = px.histogram(d, x=C.REG_TARGET, nbins=80, color_discrete_sequence=[PRIMARY],
                        title="Distribution of max monthly EMI")
-    st.plotly_chart(fig, width="stretch", theme=None)
+    chart(fig)
 
 with tab3:
     cols = ["monthly_salary", "credit_score", "bank_balance", "emergency_fund", "current_emi_amount",
@@ -104,7 +104,7 @@ with tab3:
                     color_continuous_scale=DIVERGING,
                     title="Spearman correlation")
     fig.update_layout(height=600)
-    st.plotly_chart(fig, width="stretch", theme=None)
+    chart(fig)
 
 with tab4:
     st.dataframe(d[C.RAW_FEATURES + [C.CLF_TARGET, C.REG_TARGET]].head(1000), width="stretch")

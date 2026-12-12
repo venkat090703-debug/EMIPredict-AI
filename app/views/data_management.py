@@ -11,11 +11,12 @@ page_setup()
 page_header("views/data_management.py", "Data Management",
             "Manage saved loan applications: <b>read</b> them with filters, <b>create</b> new ones, "
             "<b>update</b> or <b>delete</b> a record by its ID, or upload a CSV to <b>batch-predict</b> many applicants at once. "
-            "The column on the right explains how the whole platform works.")
+            "The <b>How it works</b> panel explains how the whole platform works.")
 
 db.init_db()
 V = C.CATEGORY_VALUES
-main, side = st.columns([3, 1.05], gap="large")
+with st.container(key="split"):          # stacks into one column on tablets & phones
+    main, side = st.columns([3, 1.05], gap="large")
 with side:
     how_it_works()
 

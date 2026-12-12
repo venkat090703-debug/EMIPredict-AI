@@ -1,6 +1,6 @@
 """Real-time EMI eligibility + max EMI prediction - updates live as inputs change."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import (CARD, C, INK, NEUTRAL, PRIMARY, STATUS, STATUS_LABEL, TEXT_2, inr, kpi, models_available,
+from app_utils import (chart, CARD, C, INK, NEUTRAL, PRIMARY, STATUS, STATUS_LABEL, TEXT_2, inr, kpi, models_available,
                        page_header, page_nav, page_setup, section, verdict)
 
 import numpy as np
@@ -10,8 +10,8 @@ import streamlit as st
 
 page_setup()
 page_header("views/prediction.py", "Predict your EMI",
-            "Fill in your details on the left: income, household, monthly expenses, credit and the loan you want. "
-            "Your eligibility, the maximum EMI you can safely afford and a recommendation appear on the right "
+            "Fill in your details: income, household, monthly expenses, credit and the loan you want. "
+            "Your eligibility, the maximum EMI you can safely afford and a recommendation appear in <b>Your result</b> "
             "<b>instantly</b>, with no submit button. Not sure where to start? Load a sample applicant.")
 
 if not models_available():
@@ -58,7 +58,8 @@ for col, (name, (ic, values)) in zip(pc, PRESETS.items()):
     col.button(name, icon=ic, width="stretch", on_click=_apply, args=(values,))
 pc[-1].button("Reset", icon=":material/restart_alt:", width="stretch", on_click=_apply, args=(BASE,))
 
-left, right = st.columns([1, 1.3], gap="large")
+with st.container(key="split"):          # stacks into one column on tablets & phones
+    left, right = st.columns([1, 1.3], gap="large")
 
 # ---- inputs ----------------------------------------------------------------------
 with left:
@@ -158,7 +159,7 @@ with right:
                        steps=[dict(range=[0, 35], color="rgba(10,172,35,.22)"), dict(range=[35, 55], color="rgba(241,138,89,.26)"),
                               dict(range=[55, 100], color="rgba(220,60,61,.22)")])))
         g.update_layout(height=215, margin=dict(l=30, r=30, t=45, b=12))
-        st.plotly_chart(g, width="stretch", theme=None)
+        chart(g)
     diff = max_emi - req_emi
     k1, k2, k3 = st.columns(3)
     with k1:
@@ -182,7 +183,7 @@ with right:
             hovertemplate="%{y}: %{x:.1%}<extra></extra>"))
         fig.update_layout(title="Class probabilities", xaxis=dict(tickformat=".0%", range=[0, 1.2]),
                           height=200, yaxis=dict(autorange="reversed"), margin=dict(t=40))
-        st.plotly_chart(fig, width="stretch", theme=None)
+        chart(fig)
         st.markdown("**Recommendation**")
         if label == "Eligible":
             st.success(f"Approve. The applicant can comfortably service up to **{inr(max_emi)}/month**; "
@@ -218,7 +219,7 @@ with right:
             hovertemplate="%{x}: %{text}<extra></extra>"))
         fig.update_layout(title="Where the monthly salary goes (if the loan is approved)", height=380,
                           yaxis_tickprefix="₹", yaxis_tickformat=",.0f", showlegend=False)
-        st.plotly_chart(fig, width="stretch", theme=None)
+        chart(fig)
         st.caption("Left over = salary − living expenses − existing EMI − requested EMI. "
                    "Green means there is money left each month, red means a shortfall.")
 
@@ -241,7 +242,7 @@ with right:
                                  hovertemplate="%{x} months · EMI ₹%{y:,.0f}<br>Model says: %{customdata}<extra></extra>"))
         fig.update_layout(title="How tenure changes the EMI and the model's verdict", height=380,
                           xaxis_title="tenure (months)", yaxis_tickprefix="₹", yaxis_tickformat=",.0f")
-        st.plotly_chart(fig, width="stretch", theme=None)
+        chart(fig)
         ok = [int(t) for t, c in zip(grid, out["predicted_eligibility"]) if c == "Eligible"]
         st.caption("Marker colour = the model's verdict at that tenure: green Eligible, orange High Risk, red Not Eligible.")
         if ok:

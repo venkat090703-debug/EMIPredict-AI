@@ -130,6 +130,7 @@ header[data-testid="stHeader"] button, header[data-testid="stHeader"] svg {{colo
 .stepper .st.done {{color: {GOLD_LIGHT}; border-color: rgba(212,175,55,.35);}}
 @media (max-width: 1100px) {{.stepper {{display: none;}}}}
 
+
 /* ---- home hero ------------------------------------------------------------------------ */
 .hero {{position: relative; overflow: hidden; border-radius: 26px; text-align: center;
     padding: 3.6rem 2rem 3.1rem 2rem; margin-bottom: 1.8rem; box-shadow: 0 20px 50px rgba(0,0,0,.4); border: 1px solid rgba(212,175,55,.30);
@@ -207,6 +208,41 @@ div[data-testid="stExpander"] details {{background: {G_DARK}; border-color: {D_L
 .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button[kind="primaryFormSubmit"]:hover {{
     color: {ONYX}; box-shadow: 0 8px 28px rgba(212,175,55,.38); background: linear-gradient(135deg, #f7e19a, {GOLD_LIGHT} 45%, {GOLD});}}
 .stButton > button:disabled {{opacity: .45;}}
+/* ---- responsive: tablets (<= 1024px) and phones (<= 640px) ----------------------------- */
+@media (max-width: 1024px) {{
+  .block-container {{padding-left: 1.4rem; padding-right: 1.4rem;}}
+  /* the two-panel pages (prediction, data management) become one column */
+  .st-key-split > div > [data-testid="stHorizontalBlock"] {{flex-direction: column;}}
+  .st-key-split > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{width: 100% !important; flex: 1 1 100% !important;}}
+  /* KPI rows of 4-6 tiles wrap into a 2-up grid */
+  [data-testid="stHorizontalBlock"]:has(.kpi) {{flex-wrap: wrap; row-gap: 1rem;}}
+  [data-testid="stHorizontalBlock"]:has(.kpi) > [data-testid="stColumn"] {{flex: 1 1 calc(50% - 1rem) !important;
+      min-width: calc(50% - 1rem) !important;}}
+  .page-hero h1 {{font-size: 2.1rem !important;}}
+}}
+@media (max-width: 640px) {{
+  .block-container {{padding: 4.2rem .8rem 2rem .8rem;}}
+  .hero {{padding: 2.2rem 1rem 2rem 1rem; border-radius: 20px;}}
+  .hero h1 {{font-size: clamp(2rem, 10.5vw, 2.7rem) !important; white-space: nowrap;}}
+  .hero .logo {{width: 58px; height: 58px; border-radius: 18px;}}
+  .hero .logo .mi {{font-size: 32px;}}
+  .eyebrow {{font-size: .64rem; letter-spacing: .16em;}}
+  .page-hero {{padding: 1.15rem 1.1rem; border-radius: 16px;}}
+  .page-hero .row {{gap: .8rem;}}
+  .page-hero .badge {{width: 44px; height: 44px; border-radius: 12px;}}
+  .page-hero .badge .mi {{font-size: 24px;}}
+  .page-hero h1 {{font-size: 1.75rem !important;}}
+  .page-hero p.sub {{font-size: .88rem; margin-top: .7rem;}}
+  /* phones: KPI tiles full width, a little tighter */
+  [data-testid="stHorizontalBlock"]:has(.kpi) > [data-testid="stColumn"] {{flex: 1 1 100% !important; min-width: 100% !important;}}
+  .kpi {{padding: .85rem 1rem;}}
+  .kpi .value {{font-size: 1.55rem;}}
+  .verdict .title {{font-size: 1.45rem;}}
+  [data-testid="stPlotlyChart"] {{padding: .35rem .3rem .2rem .3rem; border-radius: 14px;}}
+  .modebar-container {{display: none !important;}}   /* the chart toolbar covers titles on small screens */
+  /* tabs scroll sideways instead of squeezing */
+  [data-testid="stTabs"] [role="tablist"] {{overflow-x: auto; scrollbar-width: none;}}
+}}
 </style>
 """
 
@@ -214,6 +250,24 @@ div[data-testid="stExpander"] details {{background: {G_DARK}; border-color: {D_L
 def page_setup(title: str = "", icon: str = ""):
     """Inject the shared CSS. (Page config is set once in Home.py.)"""
     st.markdown(CSS, unsafe_allow_html=True)
+
+
+def is_phone() -> bool:
+    """True when the visitor's browser reports a phone (used to give charts more room for legends)."""
+    try:
+        ua = st.context.headers.get("User-Agent", "") or ""
+    except Exception:
+        return False
+    return any(k in ua for k in ("iPhone", "Android", "Mobile", "Mobi"))
+
+
+def chart(fig, where=st):
+    """Render a Plotly figure in the theme. On phones the legend wraps onto more rows, so the top margin grows
+    to keep it clear of the title."""
+    if is_phone():
+        fig.update_layout(margin_t=max(fig.layout.margin.t or 0, 130),
+                          title_font_size=15)
+    where.plotly_chart(fig, width="stretch", theme=None)
 
 
 def mi(name: str, size: int | None = None) -> str:
@@ -319,6 +373,14 @@ NAV_CSS = f"""
 .st-key-home_more .stButton > button p {{font-size: 1.5rem; font-family: 'Cormorant Garamond', Georgia, serif;
     font-weight: 700; color: {INK};}}
 .st-key-home_more .stButton > button [data-testid="stIconMaterial"] {{font-size: 2.1rem; color: {GOLD_MARK}; margin-right: .6rem;}}
+@media (max-width: 640px) {{
+  .st-key-home_main .stButton > button {{height: 5.2rem; border-radius: 18px;}}
+  .st-key-home_main .stButton > button p {{font-size: 1.65rem;}}
+  .st-key-home_main .stButton > button [data-testid="stIconMaterial"] {{font-size: 2rem;}}
+  .st-key-home_more .stButton > button {{height: 4.4rem; border-radius: 16px;}}
+  .st-key-home_more .stButton > button p {{font-size: 1.3rem;}}
+  .st-key-pagenav [data-testid="stColumn"]:nth-child(2) {{display: none;}}   /* drop the empty spacer */
+}}
 </style>
 """
 

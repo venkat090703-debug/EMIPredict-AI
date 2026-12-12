@@ -1,6 +1,6 @@
 """Model comparison, champion selection and MLflow experiment dashboard."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, CATEGORICAL, PRIMARY, ROOT, TEXT_2, kpi, load_metadata, page_header, page_nav, page_setup
+from app_utils import chart, C, CATEGORICAL, PRIMARY, ROOT, TEXT_2, kpi, load_metadata, page_header, page_nav, page_setup
 
 import pandas as pd
 import plotly.express as px
@@ -62,13 +62,13 @@ with tab_c:
     fig = px.bar(long, x="variable", y="value", color="model", barmode="group",
                  color_discrete_map=MODEL_COLORS, title="Validation metrics by model")
     fig.update_layout(yaxis_range=[min(0.5, long.value.min() - 0.05), 1], bargap=0.3, legend_title_text="")
-    st.plotly_chart(fig, width="stretch", theme=None)
+    chart(fig)
     if "feature_importance_top20" in clf:
         fi = pd.Series(clf["feature_importance_top20"]).sort_values()
         fig = px.bar(fi, orientation="h", title=f"Top 20 features - {clf['champion']}",
                      color_discrete_sequence=[PRIMARY])
         fig.update_layout(showlegend=False, height=550, xaxis_title="importance", yaxis_title="")
-        st.plotly_chart(fig, width="stretch", theme=None)
+        chart(fig)
     img = ROOT / "reports/figures/models/champion_classifier_confusion_test.png"
     if img.exists():
         st.image(str(img), caption="Champion confusion matrix on the TEST set", width=520)
@@ -98,7 +98,7 @@ with tab_r:
                  title="Validation RMSE (lower is better)", text_auto=",.0f")
     fig.add_hline(y=2000, line_dash="dash", line_color=TEXT_2, annotation_text="target ₹2,000")
     fig.update_layout(showlegend=False, bargap=0.4)
-    st.plotly_chart(fig, width="stretch", theme=None)
+    chart(fig)
     img = ROOT / "reports/figures/models/champion_regressor_test.png"
     if img.exists():
         st.image(str(img), caption="Champion predictions vs actual on the TEST set")
