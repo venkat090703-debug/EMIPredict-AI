@@ -29,6 +29,26 @@ streamlit run app/Home.py             # web app
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # experiment dashboard
 ```
 
+## MLflow experiment tracking
+
+**MLflow dashboard:** http://127.0.0.1:5000. This is a local link: it opens on the machine where the models were trained, once the MLflow server is running.
+
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+```
+
+| What | Name |
+|---|---|
+| Experiment: classification (4 models) | `EMI_Eligibility_Classification` |
+| Experiment: regression (4 models) | `EMI_Max_Amount_Regression` |
+| Registered model: classifier | `EMI_Eligibility_Classifier` v4, alias `champion` (XGBClassifier) |
+| Registered model: regressor | `EMI_Max_EMI_Regressor` v4, alias `champion` (XGBRegressor) |
+
+The MLflow database (`mlflow.db`) is not published. The results it tracks are in this repo instead:
+* [Model comparison table](reports/model_comparison.csv): every model's validation and test metrics
+* [Training log](reports/training_log.txt): the full training run output
+* The **Model Performance** page of the [live app](https://venkat090703-debug-emipredict-ai-apphome-pbbjpb.streamlit.app/performance) shows the same comparison as charts.
+
 ## App pages (in order)
 1. **EMI Prediction** (main feature) — enter your details and get a live eligibility verdict, safe EMI and recommendation
 2. **Data Explorer** — interactive, filterable charts
