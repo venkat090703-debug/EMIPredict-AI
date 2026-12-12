@@ -10,14 +10,14 @@ st.markdown(NAV_CSS, unsafe_allow_html=True)
 # ---- decorative background: gold currency / inflation motifs (pure CSS + SVG, no image files) ----------
 # (Material icon, left %, top %, size px, rotation deg, opacity, float duration s)
 MOTIFS = [
-    ("currency_rupee", 4, 18, 88, -12, .22, 7), ("trending_up", 90, 16, 96, 0, .22, 8),
-    ("savings", 7, 52, 78, 8, .18, 9), ("percent", 93, 48, 70, 10, .2, 6),
-    ("paid", 15, 80, 64, -6, .2, 8), ("candlestick_chart", 84, 78, 84, 0, .18, 10),
-    ("payments", 30, 70, 58, 14, .16, 7), ("account_balance", 70, 66, 62, 0, .16, 9),
-    ("currency_exchange", 50, 86, 56, 0, .16, 8), ("monitoring", 22, 36, 48, -8, .14, 11),
-    ("attach_money", 78, 34, 54, 12, .16, 7), ("request_quote", 60, 76, 46, -10, .14, 10),
-    ("stacked_line_chart", 40, 92, 52, 0, .14, 9), ("euro", 97, 88, 46, -14, .14, 8),
-    ("account_balance_wallet", 2, 90, 50, 6, .14, 10), ("show_chart", 96, 4, 50, 0, .14, 7),
+    # top-left cluster
+    ("currency_rupee", 1.5, 9, 72, -12, .24, 7), ("paid", 1.5, 25, 54, -6, .2, 8), ("savings", 1.5, 41, 64, 8, .2, 9),
+    # right side
+    ("trending_up", 90, 16, 96, 0, .22, 8), ("percent", 93, 48, 70, 10, .2, 6),
+    # bottom band, over the inflation chart
+    ("payments", 30, 72, 58, 14, .16, 7), ("currency_exchange", 50, 86, 56, 0, .16, 8),
+    ("account_balance", 70, 68, 62, 0, .16, 9), ("candlestick_chart", 84, 80, 84, 0, .18, 10),
+    ("account_balance_wallet", 3, 88, 52, 6, .16, 10),
 ]
 # big serif glyphs that read as "money" at a glance
 GLYPHS = [("₹", 11, 24, 190, -10, .07), ("₹", 86, 58, 230, 8, .06), ("%", 46, 70, 150, 0, .05), ("$", 63, 18, 120, 12, .05)]
