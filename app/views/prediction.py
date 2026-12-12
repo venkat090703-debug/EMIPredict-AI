@@ -142,6 +142,29 @@ max_emi = float(res["predicted_max_emi"])
 req_emi = emi_for(s["requested_amount"], int(s["requested_tenure"]), rate)
 affordable = max_loan_for(max_emi, int(s["requested_tenure"]), rate)
 
+# ---- left column, under the form: recommendation + financial health ----------------
+# (fills the space below the inputs so both columns end at a similar height)
+with left:
+    section("Recommendation & financial health", "health_and_safety")
+    if label == "Eligible":
+        st.success(f"Approve. The applicant can comfortably service up to **{inr(max_emi)}/month**; "
+                   f"the requested loan needs {inr(req_emi)}.")
+    elif label == "High_Risk":
+        st.warning(f"Marginal case. Approve only with risk-based pricing, a co-applicant or a smaller amount: "
+                   f"about **{inr(affordable)}** over {s['requested_tenure']} months fits the safe EMI.")
+    else:
+        st.error(f"Not recommended as requested. About **{inr(affordable)}** over {s['requested_tenure']} "
+                 f"months would fit the safe EMI of {inr(max_emi)}.")
+    ef = snap["emergency_fund_months"]
+    tiles = [("Disposable income", inr(snap["disposable_income"]), "after expenses & EMIs", "wallet"),
+             ("Debt-to-income", f"{snap['debt_to_income']:.0%}", "existing EMI / salary", "balance"),
+             ("Expense ratio", f"{snap['expense_to_income']:.0%}", "expenses / salary", "pie_chart"),
+             ("Emergency cover", f"{ef:.1f} mo" if ef else "-", "months of obligations", "health_and_safety")]
+    for row in (tiles[:2], tiles[2:]):            # 2 x 2 grid: equal tiles, no squeezed labels
+        for col, (lab, val, sub, ic) in zip(st.columns(2), row):
+            with col:
+                kpi(lab, val, sub, small=True, icon=ic)
+
 with right:
     section("② Your result", "insights")
     for msg in issues:
@@ -183,27 +206,8 @@ with right:
             text=[f"{v:.1%}" for v in probs.values()], textposition="outside",
             hovertemplate="%{y}: %{x:.1%}<extra></extra>"))
         fig.update_layout(title="Class probabilities", xaxis=dict(tickformat=".0%", range=[0, 1.2]),
-                          height=200, yaxis=dict(autorange="reversed"), margin=dict(t=40))
+                          height=260, yaxis=dict(autorange="reversed"), margin=dict(t=40))
         chart(fig)
-        st.markdown("**Recommendation**")
-        if label == "Eligible":
-            st.success(f"Approve. The applicant can comfortably service up to **{inr(max_emi)}/month**; "
-                       f"the requested loan needs {inr(req_emi)}.")
-        elif label == "High_Risk":
-            st.warning(f"Marginal case. Approve only with risk-based pricing, a co-applicant or a smaller amount: "
-                       f"about **{inr(affordable)}** over {s['requested_tenure']} months fits the safe EMI.")
-        else:
-            st.error(f"Not recommended as requested. About **{inr(affordable)}** over {s['requested_tenure']} "
-                     f"months would fit the safe EMI of {inr(max_emi)}.")
-        ef = snap["emergency_fund_months"]
-        tiles = [("Disposable income", inr(snap["disposable_income"]), "after expenses & EMIs", "wallet"),
-                 ("Debt-to-income", f"{snap['debt_to_income']:.0%}", "existing EMI / salary", "balance"),
-                 ("Expense ratio", f"{snap['expense_to_income']:.0%}", "expenses / salary", "pie_chart"),
-                 ("Emergency cover", f"{ef:.1f} mo" if ef else "-", "months of obligations", "health_and_safety")]
-        for row in (tiles[:2], tiles[2:]):            # 2 x 2 grid: equal tiles, no squeezed labels
-            for col, (lab, val, sub, ic) in zip(st.columns(2), row):
-                with col:
-                    kpi(lab, val, sub, small=True, icon=ic)
 
     with tab_b:
         exp_total = snap["total_monthly_expenses"]
