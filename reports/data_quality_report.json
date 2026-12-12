@@ -1,0 +1,151 @@
+{
+  "raw_assessment": {
+    "rows": 404800,
+    "columns": 27,
+    "missing_values": {
+      "education": 2404,
+      "monthly_rent": 2426,
+      "credit_score": 2420,
+      "bank_balance": 2426,
+      "emergency_fund": 2351
+    },
+    "exact_duplicate_rows": 0,
+    "numeric_columns_stored_as_text": {
+      "age": {
+        "malformed_values": 3,
+        "examples": [
+          "58.0.0",
+          "38.0.0",
+          "32.0.0"
+        ]
+      },
+      "monthly_salary": {
+        "malformed_values": 1993,
+        "examples": [
+          "64300.0.0",
+          "23400.0.0.0",
+          "22500.0.0",
+          "22600.0.0",
+          "111900.0.0"
+        ]
+      },
+      "bank_balance": {
+        "malformed_values": 1966,
+        "examples": [
+          "270700.0.0",
+          "232900.0.0",
+          "479700.0.0",
+          "157600.0.0",
+          "561400.0.0"
+        ]
+      }
+    },
+    "category_variants": {
+      "gender": {
+        "Male": 237427,
+        "Female": 158351,
+        "MALE": 1865,
+        "M": 1843,
+        "male": 1815,
+        "F": 1171,
+        "female": 1165,
+        "FEMALE": 1163
+      },
+      "marital_status": {
+        "Married": 307837,
+        "Single": 96963
+      },
+      "education": {
+        "Graduate": 181015,
+        "Post Graduate": 100314,
+        "High School": 60732,
+        "Professional": 60335,
+        "NaN": 2404
+      },
+      "employment_type": {
+        "Private": 283099,
+        "Government": 81167,
+        "Self-employed": 40534
+      },
+      "company_type": {
+        "Large Indian": 121139,
+        "MNC": 101409,
+        "Mid-size": 101301,
+        "Startup": 60706,
+        "Small": 20245
+      },
+      "house_type": {
+        "Rented": 161601,
+        "Own": 142307,
+        "Family": 100892
+      },
+      "existing_loans": {
+        "No": 243227,
+        "Yes": 161573
+      },
+      "emi_scenario": {
+        "Home Appliances EMI": 80988,
+        "Personal Loan EMI": 80980,
+        "E-commerce Shopping EMI": 80948,
+        "Education EMI": 80942,
+        "Vehicle EMI": 80942
+      }
+    },
+    "out_of_range": {
+      "credit_score_below_300": 1566,
+      "credit_score_above_850": 3210,
+      "monthly_salary_below_15k": 6447,
+      "monthly_salary_above_200k": 3618,
+      "max_monthly_emi_above_50k": 458
+    }
+  },
+  "cleaning_log": {
+    "age_unparseable_to_nan": 0,
+    "monthly_salary_unparseable_to_nan": 0,
+    "years_of_employment_unparseable_to_nan": 0,
+    "monthly_rent_unparseable_to_nan": 0,
+    "family_size_unparseable_to_nan": 0,
+    "dependents_unparseable_to_nan": 0,
+    "school_fees_unparseable_to_nan": 0,
+    "college_fees_unparseable_to_nan": 0,
+    "travel_expenses_unparseable_to_nan": 0,
+    "groceries_utilities_unparseable_to_nan": 0,
+    "other_monthly_expenses_unparseable_to_nan": 0,
+    "current_emi_amount_unparseable_to_nan": 0,
+    "credit_score_unparseable_to_nan": 0,
+    "bank_balance_unparseable_to_nan": 14,
+    "emergency_fund_unparseable_to_nan": 0,
+    "requested_amount_unparseable_to_nan": 0,
+    "requested_tenure_unparseable_to_nan": 0,
+    "max_monthly_emi_unparseable_to_nan": 0,
+    "gender_invalid_set_nan": 0,
+    "marital_status_invalid_set_nan": 0,
+    "education_invalid_set_nan": 0,
+    "employment_type_invalid_set_nan": 0,
+    "company_type_invalid_set_nan": 0,
+    "house_type_invalid_set_nan": 0,
+    "existing_loans_invalid_set_nan": 0,
+    "emi_scenario_invalid_set_nan": 0,
+    "monthly_rent_filled_zero_non_renters": 1487,
+    "credit_score_clipped": 4776,
+    "negative_money_values_clipped": 0,
+    "rows_dropped_missing_target": 0,
+    "duplicate_rows_dropped": 0,
+    "remaining_missing": {
+      "education": 2404,
+      "monthly_rent": 939,
+      "credit_score": 2420,
+      "bank_balance": 2440,
+      "emergency_fund": 2351
+    },
+    "final_rows": 404800
+  },
+  "validation_failures": [],
+  "split_sizes": {
+    "clean_rows": 404800,
+    "train": 283360,
+    "validation": 60720,
+    "test": 60720,
+    "app_sample": 20000
+  }
+}

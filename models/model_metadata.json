@@ -1,0 +1,174 @@
+{
+  "classification": {
+    "champion": "XGBClassifier",
+    "registry_name": "EMI_Eligibility_Classifier",
+    "registry_version": 4,
+    "test_metrics": {
+      "test_accuracy": 0.986429512516469,
+      "test_precision_macro": 0.9511191378210834,
+      "test_recall_macro": 0.938704403399365,
+      "test_f1_macro": 0.9447460390262611,
+      "test_f1_weighted": 0.9862939174941109,
+      "test_roc_auc_ovr": 0.9984440693225333
+    },
+    "selection_metric": "val_f1_macro",
+    "all_models": [
+      {
+        "model": "LogisticRegression",
+        "run_id": "8e7a6ae3807c4560946b5ccb6b9364ee",
+        "val_accuracy": 0.9340415019762845,
+        "val_precision_macro": 0.7626836718203007,
+        "val_recall_macro": 0.6503158937066981,
+        "val_f1_macro": 0.6443695657250937,
+        "val_f1_weighted": 0.9169111646801454,
+        "val_roc_auc_ovr": 0.9703581352378797,
+        "val_f1_Eligible": 0.8884395301811298,
+        "val_f1_High_Risk": 0.07386563489271895,
+        "val_f1_Not_Eligible": 0.9708035321014326,
+        "train_time_sec": 18.709375858306885
+      },
+      {
+        "model": "DecisionTreeClassifier",
+        "run_id": "5e4291ca56de42cfaee2396e2295a2d0",
+        "val_accuracy": 0.9728590250329381,
+        "val_precision_macro": 0.8923218405702397,
+        "val_recall_macro": 0.8861312697718126,
+        "val_f1_macro": 0.8891908490389776,
+        "val_f1_weighted": 0.9727097140690829,
+        "val_roc_auc_ovr": 0.9770922833500855,
+        "val_f1_Eligible": 0.9614176760879318,
+        "val_f1_High_Risk": 0.7164351851851852,
+        "val_f1_Not_Eligible": 0.9897196858438159,
+        "train_time_sec": 36.544350147247314
+      },
+      {
+        "model": "RandomForestClassifier",
+        "run_id": "731d403a2f68442ba02ab512eaa1a2f8",
+        "val_accuracy": 0.9654644268774704,
+        "val_precision_macro": 0.882574982116262,
+        "val_recall_macro": 0.8052227825016588,
+        "val_f1_macro": 0.8331916274588034,
+        "val_f1_weighted": 0.9621064368140515,
+        "val_roc_auc_ovr": 0.9925304695619751,
+        "val_f1_Eligible": 0.9513313348615764,
+        "val_f1_High_Risk": 0.5611645926273773,
+        "val_f1_Not_Eligible": 0.9870789548874568,
+        "train_time_sec": 64.86970853805542
+      },
+      {
+        "model": "XGBClassifier",
+        "run_id": "432c2f422f1e4b3ca08d32d07878b533",
+        "val_accuracy": 0.9871706192358366,
+        "val_precision_macro": 0.9519083292277987,
+        "val_recall_macro": 0.9448837658277661,
+        "val_f1_macro": 0.9483341520606579,
+        "val_f1_weighted": 0.9870965356191191,
+        "val_roc_auc_ovr": 0.9984647953786783,
+        "val_f1_Eligible": 0.981671881984801,
+        "val_f1_High_Risk": 0.8683040030941791,
+        "val_f1_Not_Eligible": 0.9950265711029936,
+        "train_time_sec": 113.3060781955719
+      }
+    ],
+    "feature_importance_top20": {
+      "affordability_ratio": 0.19397999346256256,
+      "surplus_after_requested_emi": 0.10920000076293945,
+      "savings_rate": 0.10047999769449234,
+      "requested_emi_to_income": 0.056759998202323914,
+      "current_emi_amount": 0.04091000184416771,
+      "debt_to_income": 0.03061000071465969,
+      "emi_scenario_Personal Loan EMI": 0.02191999927163124,
+      "existing_loans_Yes": 0.02119000069797039,
+      "existing_loans_No": 0.021090000867843628,
+      "house_type_Rented": 0.020999999716877937,
+      "risk_score": 0.020390000194311142,
+      "liquidity_to_loan": 0.020320000126957893,
+      "requested_emi": 0.020320000126957893,
+      "credit_score": 0.01988000050187111,
+      "employment_type_Private": 0.019190000370144844,
+      "credit_score_norm": 0.01844000071287155,
+      "employment_type_Self-employed": 0.01840999908745289,
+      "obligation_to_income": 0.017810000106692314,
+      "employment_type_Government": 0.01672999933362007,
+      "expense_to_income": 0.01664000004529953
+    }
+  },
+  "regression": {
+    "champion": "XGBRegressor",
+    "registry_name": "EMI_Max_EMI_Regressor",
+    "registry_version": 4,
+    "test_metrics": {
+      "test_rmse": 576.0172119140625,
+      "test_mae": 144.1798553466797,
+      "test_r2": 0.9944665431976318,
+      "test_mape": 4.5384954661130905
+    },
+    "selection_metric": "val_rmse",
+    "all_models": [
+      {
+        "model": "LinearRegression",
+        "run_id": "74f288d2db4543d2b22a7dc8186e334f",
+        "val_rmse": 3911.824855247377,
+        "val_mae": 2762.879344867953,
+        "val_r2": 0.7470628313342966,
+        "val_mape": 182.6687641035018,
+        "train_time_sec": 7.713835716247559
+      },
+      {
+        "model": "DecisionTreeRegressor",
+        "run_id": "29a333ea0464419986ce740f67830123",
+        "val_rmse": 1046.8991741569057,
+        "val_mae": 357.1015463037654,
+        "val_r2": 0.9818839477904157,
+        "val_mape": 6.682106806926064,
+        "train_time_sec": 30.774847745895386
+      },
+      {
+        "model": "RandomForestRegressor",
+        "run_id": "7102ecd6fa7d4872b103b70d9a3e4624",
+        "val_rmse": 881.2748937601552,
+        "val_mae": 256.82271525476307,
+        "val_r2": 0.9871626126695016,
+        "val_mape": 5.623084065249022,
+        "train_time_sec": 150.66859769821167
+      },
+      {
+        "model": "XGBRegressor",
+        "run_id": "50f43e9fe36a4c48b83e49d8024e298a",
+        "val_rmse": 576.8064575195312,
+        "val_mae": 144.73553466796875,
+        "val_r2": 0.9945006370544434,
+        "val_mape": 4.662105813622475,
+        "train_time_sec": 44.20130777359009
+      }
+    ],
+    "feature_importance_top20": {
+      "credit_x_disposable": 0.48857998847961426,
+      "disposable_income": 0.20948000252246857,
+      "expense_to_income": 0.07506000250577927,
+      "current_emi_amount": 0.048700001090765,
+      "bank_balance_to_income": 0.025989999994635582,
+      "house_type_Rented": 0.020390000194311142,
+      "debt_to_income": 0.015720000490546227,
+      "existing_loans_No": 0.009580000303685665,
+      "employment_type_Government": 0.008620000444352627,
+      "employment_type_Self-employed": 0.007369999773800373,
+      "employment_type_Private": 0.006769999861717224,
+      "credit_score_norm": 0.006479999981820583,
+      "house_type_Own": 0.0064199999906122684,
+      "liquid_assets": 0.0061900001019239426,
+      "existing_loans_Yes": 0.005810000002384186,
+      "monthly_rent": 0.005609999876469374,
+      "credit_score": 0.0053900000639259815,
+      "years_of_employment": 0.004370000213384628,
+      "college_fees": 0.004209999926388264,
+      "surplus_after_requested_emi": 0.004100000020116568
+    }
+  },
+  "class_order": [
+    "Eligible",
+    "High_Risk",
+    "Not_Eligible"
+  ],
+  "trained_on_rows": 283360
+}

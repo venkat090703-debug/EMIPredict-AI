@@ -1,0 +1,96 @@
+"""Interactive exploration of the (sampled) financial dataset."""
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
+from app_utils import C, CATEGORICAL, PRIMARY, STATUS, load_sample, page_setup
+
+import plotly.express as px
+import streamlit as st
+
+from src.feature_engineering import add_features
+
+page_setup("Data Explorer", "📊")
+st.title("📊 Data Explorer")
+st.caption("A stratified 20,000-row sample of the cleaned 400K dataset (keeps the cloud app fast).")
+
+df = add_features(load_sample())
+
+# ---- filters (one row) ---------------------------------------------------------
+f1, f2, f3, f4 = st.columns(4)
+scen = f1.multiselect("EMI scenario", C.CATEGORY_VALUES["emi_scenario"])
+emp = f2.multiselect("Employment type", C.CATEGORY_VALUES["employment_type"])
+house = f3.multiselect("House type", C.CATEGORY_VALUES["house_type"])
+sal = f4.slider("Monthly salary (₹K)", 0, 500, (0, 500), step=5)
+mask = df["monthly_salary"].between(sal[0] * 1000, sal[1] * 1000)
+for col, sel in [("emi_scenario", scen), ("employment_type", emp), ("house_type", house)]:
+    if sel:
+        mask &= df[col].isin(sel)
+d = df[mask]
+if d.empty:
+    st.warning("No rows match these filters.")
+    st.stop()
+
+k1, k2, k3, k4 = st.columns(4)
+k1.metric("Applicants", f"{len(d):,}")
+k2.metric("Eligible", f"{(d[C.CLF_TARGET] == 'Eligible').mean():.1%}")
+k3.metric("Median salary", f"₹{d['monthly_salary'].median():,.0f}")
+k4.metric("Median max EMI", f"₹{d[C.REG_TARGET].median():,.0f}")
+
+colors = STATUS
+tab1, tab2, tab3, tab4 = st.tabs(["Eligibility", "Financial drivers", "Correlations", "Raw data"])
+
+with tab1:
+    a, b = st.columns(2)
+    share = (d.groupby("emi_scenario")[C.CLF_TARGET].value_counts(normalize=True)
+             .rename("share").reset_index())
+    fig = px.bar(share, x="share", y="emi_scenario", color=C.CLF_TARGET, orientation="h",
+                 color_discrete_map=colors, category_orders={C.CLF_TARGET: C.CLASS_ORDER},
+                 title="Eligibility share by scenario", labels={"emi_scenario": "", "share": "share"})
+    fig.update_layout(xaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
+    a.plotly_chart(fig, width="stretch")
+    cat = b.selectbox("Break down by", ["education", "employment_type", "company_type", "house_type",
+                                        "marital_status", "existing_loans", "gender"])
+    share2 = d.groupby(cat)[C.CLF_TARGET].value_counts(normalize=True).rename("share").reset_index()
+    fig2 = px.bar(share2, x=cat, y="share", color=C.CLF_TARGET, color_discrete_map=colors,
+                  category_orders={C.CLF_TARGET: C.CLASS_ORDER}, title=f"Eligibility by {cat}")
+    fig2.update_layout(yaxis_tickformat=".0%", legend_title_text="", bargap=0.35)
+    b.plotly_chart(fig2, width="stretch")
+
+with tab2:
+    num_cols = ["monthly_salary", "credit_score", "disposable_income", "debt_to_income",
+                "expense_to_income", "requested_emi_to_income", "bank_balance", "emergency_fund",
+                "risk_score", C.REG_TARGET]
+    a, b = st.columns(2)
+    x = a.selectbox("Variable", num_cols, index=2)
+    lo, hi = d[x].quantile([0.01, 0.99])
+    fig = px.box(d[d[x].between(lo, hi)], x=C.CLF_TARGET, y=x, color=C.CLF_TARGET,
+                 color_discrete_map=colors, category_orders={C.CLF_TARGET: C.CLASS_ORDER},
+                 title=f"{x} by eligibility (1st-99th pct)", points=False)
+    fig.update_layout(showlegend=False)
+    a.plotly_chart(fig, width="stretch")
+    pts = d.sample(min(4000, len(d)), random_state=0)
+    fig = px.scatter(pts, x="disposable_income", y=C.REG_TARGET, color=C.CLF_TARGET,
+                     color_discrete_map=colors, opacity=0.5,
+                     category_orders={C.CLF_TARGET: C.CLASS_ORDER},
+                     title="Disposable income vs max monthly EMI",
+                     hover_data=["monthly_salary", "credit_score", "emi_scenario"])
+    fig.update_traces(marker_size=5)
+    b.plotly_chart(fig, width="stretch")
+    fig = px.histogram(d, x=C.REG_TARGET, nbins=80, color_discrete_sequence=[PRIMARY],
+                       title="Distribution of max monthly EMI")
+    st.plotly_chart(fig, width="stretch")
+
+with tab3:
+    cols = ["monthly_salary", "credit_score", "bank_balance", "emergency_fund", "current_emi_amount",
+            "total_monthly_expenses", "disposable_income", "requested_amount", "requested_emi",
+            "affordability_ratio", "years_of_employment", C.REG_TARGET]
+    corr = d[cols].corr(method="spearman").round(2)
+    fig = px.imshow(corr, text_auto=True, zmin=-1, zmax=1, aspect="auto",
+                    color_continuous_scale=[[0, CATEGORICAL[0]], [0.5, "#f0f0f0"], [1, CATEGORICAL[1]]],
+                    title="Spearman correlation")
+    fig.update_layout(height=600)
+    st.plotly_chart(fig, width="stretch")
+
+with tab4:
+    st.dataframe(d[C.RAW_FEATURES + [C.CLF_TARGET, C.REG_TARGET]].head(1000), width="stretch")
+    st.download_button("Download filtered rows (CSV)",
+                       d[C.RAW_FEATURES + [C.CLF_TARGET, C.REG_TARGET]].to_csv(index=False),
+                       "emi_filtered.csv", "text/csv")

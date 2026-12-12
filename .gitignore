@@ -1,0 +1,15 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+
+# large / local-only data (raw CSV is ~75 MB; the app ships with data/processed/app_sample.parquet)
+data/emi_prediction_dataset.csv
+data/processed/*.parquet
+!data/processed/app_sample.parquet
+data/emi_records.db
+
+# MLflow tracking store (local); champion models are exported to models/
+mlruns/
+mlflow.db
+mlartifacts/

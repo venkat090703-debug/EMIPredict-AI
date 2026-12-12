@@ -1,0 +1,43 @@
+2026/12/12 16:41:25 INFO mlflow.store.db.utils: Creating initial MLflow database tables...
+2026/12/12 16:41:25 INFO mlflow.store.db.utils: Updating database tables
+train=283,360  val=60,720  test=60,720
+
+=== CLASSIFICATION ===
+  -> LogisticRegression ... 2026/12/12 16:41:52 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Successfully registered model 'EMI_Eligibility_Classifier'.
+Created version '1' of model 'EMI_Eligibility_Classifier'.
+macro-F1 = 0.6444  (19s)
+  -> DecisionTreeClassifier ... 2026/12/12 16:42:42 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Registered model 'EMI_Eligibility_Classifier' already exists. Creating a new version of this model...
+Created version '2' of model 'EMI_Eligibility_Classifier'.
+macro-F1 = 0.8892  (37s)
+  -> RandomForestClassifier ... 2026/12/12 16:44:01 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Registered model 'EMI_Eligibility_Classifier' already exists. Creating a new version of this model...
+Created version '3' of model 'EMI_Eligibility_Classifier'.
+macro-F1 = 0.8332  (65s)
+  -> XGBClassifier ... 2026/12/12 16:46:09 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Registered model 'EMI_Eligibility_Classifier' already exists. Creating a new version of this model...
+Created version '4' of model 'EMI_Eligibility_Classifier'.
+macro-F1 = 0.9483  (113s)
+  champion: XGBClassifier (registry v4)  test: test_accuracy=0.9864, test_precision_macro=0.9511, test_recall_macro=0.9387, test_f1_macro=0.9447, test_f1_weighted=0.9863, test_roc_auc_ovr=0.9984
+
+=== REGRESSION ===
+  -> LinearRegression ... 2026/12/12 16:46:34 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Successfully registered model 'EMI_Max_EMI_Regressor'.
+Created version '1' of model 'EMI_Max_EMI_Regressor'.
+RMSE = 3911.8249  (8s)
+  -> DecisionTreeRegressor ... 2026/12/12 16:47:17 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Registered model 'EMI_Max_EMI_Regressor' already exists. Creating a new version of this model...
+Created version '2' of model 'EMI_Max_EMI_Regressor'.
+RMSE = 1046.8992  (31s)
+  -> RandomForestRegressor ... 2026/12/12 16:50:01 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Registered model 'EMI_Max_EMI_Regressor' already exists. Creating a new version of this model...
+Created version '3' of model 'EMI_Max_EMI_Regressor'.
+RMSE = 881.2749  (151s)
+  -> XGBRegressor ... 2026/12/12 16:51:00 WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format requires exercising caution because these formats rely on Python's object serialization mechanism, which can execute arbitrary code during deserialization. The recommended safe alternative is the 'skops' format. For more information, see: https://scikit-learn.org/stable/model_persistence.html
+Registered model 'EMI_Max_EMI_Regressor' already exists. Creating a new version of this model...
+Created version '4' of model 'EMI_Max_EMI_Regressor'.
+RMSE = 576.8065  (44s)
+  champion: XGBRegressor (registry v4)  test: test_rmse=576.0172, test_mae=144.1799, test_r2=0.9945, test_mape=4.5385
+
+Saved models/best_classifier.joblib, models/best_regressor.joblib, models/model_metadata.json, reports/model_comparison.csv

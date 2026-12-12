@@ -1,0 +1,11 @@
+# Runtime dependencies for the Streamlit app (used by Streamlit Cloud).
+# Versions are pinned to the ones the models were trained with - a different
+# scikit-learn / xgboost version may fail to load the .joblib files.
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+xgboost==3.4.1
+plotly==7.2.0
+pyarrow==26.0.1
+joblib==1.6.0

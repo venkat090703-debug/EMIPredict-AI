@@ -1,0 +1,6 @@
+# Everything needed to run the full pipeline locally (preprocessing, EDA, training, MLflow)
+-r requirements.txt
+mlflow==3.18.1
+matplotlib
+seaborn
+tabulate
