@@ -1,6 +1,7 @@
 """Real-time EMI eligibility + max EMI prediction - updates live as inputs change."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, PRIMARY, STATUS, STATUS_LABEL, inr, kpi, models_available, page_setup, verdict
+from app_utils import (BG, C, GOLD, NEUTRAL, PRIMARY, STATUS, STATUS_LABEL, TEXT_2, inr, kpi, models_available,
+                       page_header, page_setup, verdict)
 
 import numpy as np
 import pandas as pd
@@ -8,8 +9,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 page_setup()
-st.title("🔮 EMI Eligibility & Affordability")
-st.caption("Results update instantly as you change any input. Pick a sample applicant to start quickly.")
+page_header("Assess an applicant", "EMI Eligibility & Affordability",
+            "Results update instantly as you change any input. Start from a sample applicant or enter your own.")
 
 if not models_available():
     st.error("Models not found. Run `python -m src.train_models` first.")
@@ -139,11 +140,12 @@ with right:
         g = go.Figure(go.Indicator(
             mode="gauge+number", value=risk * 100, number=dict(suffix=" / 100", font_size=26),
             title=dict(text="Composite risk score", font_size=14),
-            gauge=dict(axis=dict(range=[0, 100], tickcolor="#999"), bar=dict(color="#191919", thickness=0.25),
-                       steps=[dict(range=[0, 35], color="#cdeed3"), dict(range=[35, 55], color="#fbe1d3"),
-                              dict(range=[55, 100], color="#f6cfcf")])))
+            gauge=dict(axis=dict(range=[0, 100], tickcolor=TEXT_2), bar=dict(color=GOLD, thickness=0.28),
+                       bgcolor="rgba(0,0,0,0)", borderwidth=0,
+                       steps=[dict(range=[0, 35], color="rgba(10,172,35,.28)"), dict(range=[35, 55], color="rgba(241,138,89,.30)"),
+                              dict(range=[55, 100], color="rgba(220,60,61,.30)")])))
         g.update_layout(height=200, margin=dict(l=35, r=35, t=40, b=5))
-        st.plotly_chart(g, width="stretch")
+        st.plotly_chart(g, width="stretch", theme=None)
     diff = max_emi - req_emi
     k1, k2, k3 = st.columns(3)
     with k1:
@@ -165,8 +167,8 @@ with right:
             text=[f"{v:.1%}" for v in probs.values()], textposition="outside",
             hovertemplate="%{y}: %{x:.1%}<extra></extra>"))
         fig.update_layout(title="Class probabilities", xaxis=dict(tickformat=".0%", range=[0, 1.12]),
-                          height=210, yaxis=dict(autorange="reversed"))
-        st.plotly_chart(fig, width="stretch")
+                          height=200, yaxis=dict(autorange="reversed"), margin=dict(t=40))
+        st.plotly_chart(fig, width="stretch", theme=None)
         st.markdown("**Recommendation**")
         if label == "Eligible":
             st.success(f"Approve. The applicant can comfortably service up to **{inr(max_emi)}/month**; "
@@ -190,18 +192,19 @@ with right:
         exp_total = snap["total_monthly_expenses"]
         surplus = s["monthly_salary"] - exp_total - s["current_emi_amount"] - req_emi
         fig = go.Figure(go.Waterfall(
-            orientation="v", measure=["absolute", "relative", "relative", "relative", "total"],
+            orientation="v", measure=["relative", "relative", "relative", "relative", "total"],   # salary as a gold rise
             x=["Salary", "Living expenses", "Existing EMI", "Requested EMI", "Left over"],
             y=[s["monthly_salary"], -exp_total, -s["current_emi_amount"], -req_emi, 0],
-            text=[inr(s["monthly_salary"]), inr(-exp_total), inr(-s["current_emi_amount"]), inr(-req_emi), inr(surplus)],
+            text=[inr(s["monthly_salary"]), "−" + inr(exp_total), "−" + inr(s["current_emi_amount"]), "−" + inr(req_emi),
+                  ("−" if surplus < 0 else "") + inr(abs(surplus))],
             textposition="outside",
-            increasing=dict(marker=dict(color=PRIMARY)), decreasing=dict(marker=dict(color="#9aa4b2")),
+            increasing=dict(marker=dict(color=PRIMARY)), decreasing=dict(marker=dict(color=NEUTRAL)),
             totals=dict(marker=dict(color=STATUS["Eligible"] if surplus >= 0 else STATUS["Not_Eligible"])),
-            connector=dict(line=dict(color="#d0d0d0")),
+            connector=dict(line=dict(color="#3a3a40")),
             hovertemplate="%{x}: %{text}<extra></extra>"))
         fig.update_layout(title="Where the monthly salary goes (if the loan is approved)", height=380,
                           yaxis_tickprefix="₹", yaxis_tickformat=",.0f", showlegend=False)
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", theme=None)
         st.caption("Left over = salary − living expenses − existing EMI − requested EMI. "
                    "Green means there is money left each month, red means a shortfall.")
 
@@ -213,18 +216,18 @@ with right:
         out = predict(batch)
         emis = [emi_for(s["requested_amount"], int(t), rate) for t in grid]
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=grid, y=out["predicted_max_emi"], name="Max safe EMI",
+        fig.add_trace(go.Scatter(x=grid, y=out["predicted_max_emi"], name="Max safe EMI", mode="lines",
                                  line=dict(color=PRIMARY, width=2, dash="dash"),
                                  hovertemplate="%{x} months · safe EMI ₹%{y:,.0f}<extra></extra>"))
         fig.add_trace(go.Scatter(x=grid, y=emis, name="EMI of requested loan", mode="lines+markers",
-                                 line=dict(color="#666", width=2),
+                                 line=dict(color=TEXT_2, width=2),
                                  marker=dict(size=11, color=[STATUS[c] for c in out["predicted_eligibility"]],
-                                             line=dict(color="white", width=2)),
+                                             line=dict(color=BG, width=2)),
                                  customdata=out["predicted_eligibility"].str.replace("_", " "),
                                  hovertemplate="%{x} months · EMI ₹%{y:,.0f}<br>Model says: %{customdata}<extra></extra>"))
         fig.update_layout(title="How tenure changes the EMI and the model's verdict", height=380,
                           xaxis_title="tenure (months)", yaxis_tickprefix="₹", yaxis_tickformat=",.0f")
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", theme=None)
         ok = [int(t) for t, c in zip(grid, out["predicted_eligibility"]) if c == "Eligible"]
         st.caption("Marker colour = the model's verdict at that tenure: green Eligible, orange High Risk, red Not Eligible.")
         if ok:

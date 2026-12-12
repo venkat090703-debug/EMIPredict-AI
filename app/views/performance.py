@@ -1,13 +1,13 @@
 """Model comparison, champion selection and MLflow experiment dashboard."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, CATEGORICAL, ROOT, load_metadata, page_setup
+from app_utils import C, CATEGORICAL, GOLD, ROOT, TEXT_2, load_metadata, page_header, page_setup
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
 page_setup("Model Performance", "📈")
-st.title("📈 Model Performance & MLflow Tracking")
+page_header("Analyse", "Model Performance & MLflow Tracking", "Eight models compared on the same validation set; champions confirmed on an untouched test set.")
 
 meta = load_metadata()
 if not meta:
@@ -47,20 +47,20 @@ with tab_c:
     show = ["model", "champion", "accuracy", "precision_macro", "recall_macro", "f1_macro",
             "f1_weighted", "roc_auc_ovr", "f1_High_Risk", "train_time_sec"]
     st.dataframe(t[show].style.format(precision=4).highlight_max(
-        subset=["accuracy", "f1_macro", "roc_auc_ovr"], color="#cce3fd"), width="stretch")
+        subset=["accuracy", "f1_macro", "roc_auc_ovr"], color="#4a3d12"), width="stretch")
     long = t.melt(id_vars="model", value_vars=["accuracy", "f1_macro", "roc_auc_ovr"])
     for m in t["model"]:
         color_for(m)
     fig = px.bar(long, x="variable", y="value", color="model", barmode="group",
                  color_discrete_map=MODEL_COLORS, title="Validation metrics by model")
     fig.update_layout(yaxis_range=[min(0.5, long.value.min() - 0.05), 1], bargap=0.3, legend_title_text="")
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width="stretch", theme=None)
     if "feature_importance_top20" in clf:
         fi = pd.Series(clf["feature_importance_top20"]).sort_values()
         fig = px.bar(fi, orientation="h", title=f"Top 20 features - {clf['champion']}",
-                     color_discrete_sequence=[CATEGORICAL[0]])
+                     color_discrete_sequence=[GOLD])
         fig.update_layout(showlegend=False, height=550, xaxis_title="importance", yaxis_title="")
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", theme=None)
     img = ROOT / "reports/figures/models/champion_classifier_confusion_test.png"
     if img.exists():
         st.image(str(img), caption="Champion confusion matrix on the TEST set", width=520)
@@ -78,16 +78,16 @@ with tab_r:
     c[2].metric("Test R²", f"{tm['test_r2']:.4f}")
     c[3].metric("Test MAPE", f"{tm['test_mape']:.2f}%")
     show = ["model", "champion", "rmse", "mae", "r2", "mape", "train_time_sec"]
-    st.dataframe(t[show].style.format(precision=3).highlight_min(subset=["rmse", "mae", "mape"], color="#cce3fd"),
+    st.dataframe(t[show].style.format(precision=3).highlight_min(subset=["rmse", "mae", "mape"], color="#4a3d12"),
                  width="stretch")
     MODEL_COLORS.clear()
     for m in t["model"]:
         color_for(m)
     fig = px.bar(t, x="model", y="rmse", color="model", color_discrete_map=MODEL_COLORS,
                  title="Validation RMSE (lower is better)", text_auto=",.0f")
-    fig.add_hline(y=2000, line_dash="dash", line_color="#666666", annotation_text="target ₹2,000")
+    fig.add_hline(y=2000, line_dash="dash", line_color=TEXT_2, annotation_text="target ₹2,000")
     fig.update_layout(showlegend=False, bargap=0.4)
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, width="stretch", theme=None)
     img = ROOT / "reports/figures/models/champion_regressor_test.png"
     if img.exists():
         st.image(str(img), caption="Champion predictions vs actual on the TEST set")

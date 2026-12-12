@@ -1,6 +1,6 @@
 """Administrative CRUD interface for applicant records + batch scoring."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))  # find app_utils
-from app_utils import C, models_available, page_setup
+from app_utils import C, models_available, page_header, page_setup
 
 import pandas as pd
 import streamlit as st
@@ -8,7 +8,7 @@ import streamlit as st
 from src import database as db
 
 page_setup("Data Management", "🗂️")
-st.title("🗂️ Data Management (CRUD)")
+page_header("Admin", "Data Management", "Create, read, update and delete applicant records · batch-score a CSV.")
 st.caption("Records are stored in a local SQLite database (`data/emi_records.db`), seeded with 5,000 "
            "sample applications. On Streamlit Cloud the file resets when the app restarts.")
 
